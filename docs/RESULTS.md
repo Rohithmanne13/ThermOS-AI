@@ -47,6 +47,7 @@ All numbers come from `reports/tables/` (86 tables) and were produced by `script
 | Course report (PDF + LaTeX) | `reports/report/ThermOS_AI_Report.pdf` |
 | IGARSS 2027 4-page paper (PDF + LaTeX) | `reports/paper_igarss/ThermOS_IGARSS2027.pdf` |
 | Slides (short, 15 slides) | `reports/slides/ThermOS_AI_Slides.pptx` |
+| Viva deck (12 slides, plain words; notes = script + likely TA questions) | `reports/slides/ThermOS_AI_Viva_12slides.pptx` (generator `reports/slides/build/build_deck_viva.js`) |
 | Full 15-minute presentation (23 slides + 5 backup, timed speaker notes) | `reports/slides/ThermOS_AI_Presentation_15min.pptx` (generator `reports/slides/build/build_deck_full.js`) |
 | Viva Q&A sheet | `docs/VIVA_QA.md` |
 | README (how to run, data licences) | `README.md` |
