@@ -20,7 +20,7 @@ All numbers come from `reports/tables/` (86 tables) and were produced by `script
 | **GeoShapley** | An intrinsic location effect remains: 0.28 K by day and the largest single term at night (0.38 K), pointing to drivers not captured, such as topography and cold-air drainage. |
 | **Heat vulnerability** | AHP (CR = 0.004) agrees with equal and PCA weights (Spearman 0.96). Most vulnerable wards: Nele Maheshwaramma Temple Ward, Rajeshwarinagar, Sangolli Rayanna, Dayanand Nagara, Bandi Reddy Circle (mostly the West corporation). |
 | **Optimised cooling plan (₹50 crore)** | Equity-constrained ILP over physically feasible 10 m sites: 2,519 sites, 39 % of spend in very-high-HVI wards. It gives **7.8×** the vulnerability-weighted cooling of a random plan, 8.8× hottest-first and 1.4× a uniform per-ward split. Local cooling reaches **−4.1 K** by day; city-wide mean changes are small (−0.05 K day). Sites: trees only on open grassy ground; cool roofs only on mapped roofs; lake restoration only on empty former lake bed ≥ 0.25 ha (none remains open inside the wards). Trees give the most cooling per rupee; cool roofs add the most night cooling per unit; lakes act by day. |
-| **Natural experiment** | For cells whose land cover changed between 2017 and 2024, predicted vs observed LST change: **r = 0.73**, sign agreement 72 %, slope 0.80. This supports the counterfactual model. |
+| **Natural experiment** | For cells whose land cover changed between 2017 and 2024, predicted vs observed LST change: **r = 0.73**, sign agreement 72 %, slope 0.80. This supports the pattern, but the mean predicted change (−0.80 K) is larger than observed (−0.16 K), so absolute cooling is likely overstated. |
 | **Park and lake cooling** | Lakes cool by day **4.6 K** (influence ~400 m); parks **0.6 K** (~300 m). At night the effects are small (0.1–0.2 K). Larger parks cool more (ρ = 0.17, p < 10⁻¹³). |
 | **Cool walking routes** | Over 200 station-to-destination pairs, the heat-aware route is 4 % longer and on average 0.8 K cooler (up to 4.3 K). |
 | **Long-term change (2000–2025)** | In every dry-season epoch since 2000, the city is 2–4 K cooler than its rural ring by day. |
@@ -46,7 +46,8 @@ All numbers come from `reports/tables/` (86 tables) and were produced by `script
 |---|---|
 | Course report (PDF + LaTeX) | `reports/report/ThermOS_AI_Report.pdf` |
 | IGARSS 2027 4-page paper (PDF + LaTeX) | `reports/paper_igarss/ThermOS_IGARSS2027.pdf` |
-| Slides | `reports/slides/ThermOS_AI_Slides.pptx` |
+| Slides (short, 15 slides) | `reports/slides/ThermOS_AI_Slides.pptx` |
+| Full 15-minute presentation (23 slides + 5 backup, timed speaker notes) | `reports/slides/ThermOS_AI_Presentation_15min.pptx` (generator `reports/slides/build/build_deck_full.js`) |
 | Viva Q&A sheet | `docs/VIVA_QA.md` |
 | README (how to run, data licences) | `README.md` |
 | Figures (17) | `reports/figures/` |

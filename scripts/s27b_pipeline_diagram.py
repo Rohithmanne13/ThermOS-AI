@@ -16,7 +16,7 @@ BOX = [  # (x, y, w, h, text, colour)
     (3.2, 2.2, 2.6, 1.5, "O3  Drivers\nOLS · GWR · MGWR · XGBoost\nSHAP · ALE · thresholds\nGeoShapley · AOA", "o3"),
     (6.2, 2.2, 2.6, 1.5, "O4  Heat vulnerability\ndasymetric population\nAHP / equal / PCA weights\nMonte-Carlo · Sobol", "o4"),
     (1.7, 0.2, 2.6, 1.5, "O5  Cooling plans\ntrees · cool roofs · lakes (counterfactual)\nILP (HiGHS) · greedy · NSGA-II\nnatural experiment", "o5"),
-    (4.7, 0.2, 2.6, 1.5, "Delivery\nStreamlit dashboard · FastAPI\nQGIS layouts + ward atlas\ndataset release · paper", "sys"),
+    (4.7, 0.2, 2.6, 1.5, "Delivery\nweb GIS (FastAPI + MapLibre)\nward simulator · QGIS atlas\ndataset release · paper", "sys"),
 ]
 ARROWS = [((2.8, 6.85), (3.2, 6.85)), ((5.8, 6.85), (6.2, 6.85)), ((1.5, 6.2), (1.5, 5.7)), ((4.5, 6.2), (4.5, 5.7)),
           ((7.5, 6.2), (7.5, 5.7)), ((5.8, 4.95), (6.2, 4.95)), ((4.5, 4.2), (4.5, 3.7)), ((7.5, 4.2), (7.5, 3.7)),
