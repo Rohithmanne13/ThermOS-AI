@@ -1,4 +1,4 @@
-$src = "C:\Users\rohit\Downloads\GIS_Project\thermos-ai\reports\slides\ThermOS_AI_Viva_12slides.pptx"
+$src = "C:\Users\rohit\Downloads\GIS_Project\thermos-ai\reports\slides\ThermOS_AI_Viva.pptx"
 $dst = "C:\Users\rohit\Downloads\GIS_Project\thermos-ai\reports\slides\build\qa\deck_viva.pdf"
 $pp = New-Object -ComObject PowerPoint.Application
 $p = $pp.Presentations.Open($src, $true, $false, $false)

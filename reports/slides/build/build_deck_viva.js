@@ -1,4 +1,4 @@
-// ThermOS AI — 12-slide viva deck in plain words (pptxgenjs, structured deck)
+// ThermOS AI — 13-slide viva deck in plain words (pptxgenjs, structured deck)
 const pptxgen = require("pptxgenjs");
 const path = require("path");
 const { applyTheme } = require(process.env.SKILL + "/scripts/apply_theme.js");
@@ -307,6 +307,26 @@ say(s, "We built a website so that anyone, for example a ward officer, can use t
   [["What is it built with?", "A Python FastAPI server and a MapLibre web map. Run it with bin/web and open localhost:8000."],
    ["Can you show it live?", "Yes: start it with bin/web and open the Ward report page."]]);
 
+// ======================================================= 12. what-if planner close-up
+s = content("Inside the what-if planner: a street-level map of your plan", "Viva");
+pic(s, SHOT("sim_map.jpg"), 1.912, 0.5, 1.3, 8.1, 4.24, { alt: "What-if planner map for the most vulnerable ward" });
+txt(s, "Most vulnerable ward, ₹50 lakh plan: 125 trees + 14,977 m² of cool roof", { x: 0.5, y: 5.6, w: 8.1, h: 0.3, fontSize: 11, color: C.accent6 });
+const feat = [["Real satellite photo underneath", "zoom down to single streets and houses"],
+  ["Your change, drawn exactly", "solid green = trees to plant, solid white = roofs to coat, at 10 m"],
+  ["Every possible place", "faded hatching: open ground, roofs, old lake beds; never roads or houses"],
+  ["Where it gets cooler", "blue 100 m squares, darker = cooler; click one for its value; spills into neighbours"],
+  ["Day or night", "switch the heat map and the cooling between day, night or off"],
+  ["Context", "existing lakes and parks outlined; dashed ward boundary"]];
+feat.forEach((f, i) => row(s, 8.85, 1.35 + i * 0.93, 3.95, i + 1, f[0], f[1], [HEX.accent6, HEX.accent2, HEX.accent4, HEX.accent3, HEX.accent1, HEX.accent5][i]));
+card(s, 0.5, 6.0, 4.0, 0.9); card(s, 4.6, 6.0, 4.0, 0.9);
+txt(s, [{ text: "Two ways to use it: ", options: { bold: true, color: C.text2 } }, { text: "choose the amounts, or give a budget and it finds the best mix", options: {} }], { x: 0.65, y: 6.08, w: 3.7, h: 0.78, fontSize: 13, valign: "middle" });
+txt(s, [{ text: "Bottom bar: ", options: { bold: true, color: C.text2 } }, { text: "up to −0.55 °C day and −0.66 °C night at the sites; ward average −0.06 / −0.13 °C", options: {} }], { x: 4.75, y: 6.08, w: 3.7, h: 0.78, fontSize: 13, valign: "middle" });
+say(s, "This is the map inside the what-if planner, zoomed into the most vulnerable ward with the 50 lakh plan. Underneath is a real satellite photo, so you can zoom down to individual streets and houses. The solid green shapes are the trees we would plant and the solid white shapes are the roofs we would coat, drawn exactly at 10 metres. The faded hatching shows every place where an improvement is physically possible: open ground, roofs and old lake beds, never roads or houses. The blue squares, each 100 metres, show where it gets cooler: the darker, the cooler, and you can click any square to see its value. Some blue squares are outside the dashed ward boundary, because cooling spills over into neighbours. You can switch both the heat map and the cooling between day and night. Existing lakes and parks are outlined for context. The bar at the bottom sums it up: up to 0.55 degrees cooler by day and 0.66 at night at the sites themselves, and about 0.06 and 0.13 degrees on the ward average. You can either choose the amounts yourself or give a budget and let the optimiser find the best mix.",
+  [["Why are the cooling squares 100 m and not 10 m?", "Our heat models that predict the effect of a change work on a 100 m grid (the resolution of the observed Landsat heat they were trained on). The planted trees and roofs themselves are placed and drawn exactly at 10 m."],
+   ["Why does cooling appear outside the ward?", "The models include tree cover and paving within 300–500 m of each place, so greening one area also cools its neighbours. We re-run the models for every cell within 600 m of the ward."],
+   ["Why are only 20 sites chosen here?", "This ward is very dense: only about 0.7 ha of open ground can take trees (184 trees), so the optimiser adds cool roofs. Space, not money, is the limit."],
+   ["Where does the satellite photo come from?", "The Esri World Imagery basemap, used only for display."]]);
+
 // ======================================================= 12. conclusion
 s = pres.addSlide({ masterName: "CLOSING_DARK", sectionTitle: "Viva" });
 s.addText("What we found", { placeholder: "title" });
@@ -330,7 +350,7 @@ say(s, "To sum up. One: Bengaluru is cooler than the countryside by day but warm
    ["Where are the deliverables?", "Report: reports/report; IGARSS paper: reports/paper_igarss; QGIS project and maps: qgis/ and outputs/maps; website: bin/web; all on GitHub."]]);
 
 (async () => {
-  const out = path.join(R, "reports/slides/ThermOS_AI_Viva_12slides.pptx");
+  const out = path.join(R, "reports/slides/ThermOS_AI_Viva.pptx");
   await pres.writeFile({ fileName: out });
   await applyTheme(out, THEME);
   console.log("wrote", out);
