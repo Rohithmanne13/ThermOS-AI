@@ -1,0 +1,253 @@
+\section{Study area and data}\label{sec:data}
+\paragraph{Study area.} The study area is the Greater Bengaluru Authority (GBA): 369 wards in five city corporations
+(Central, East, North, South, West), whose final delimitation was notified on 19~November~2025 (Fig.~\ref{fig:study}).
+The ward layer covers \SI{717.2}{km^2}. Bengaluru sits on the Deccan plateau at about \SIrange{850}{960}{m} elevation, which
+gives it a mild, seasonally dry tropical climate; the hottest and clearest months are March--May (pre-monsoon).
+All analysis uses WGS~84 / UTM zone 43N (EPSG:32643), which is metric, conformal and the native zone of the Sentinel-2
+and Landsat products over the city, so no cross-zone reprojection is needed.
+
+\paragraph{Master grids.} Every layer is placed on a family of nested grids snapped to 1~km so that all aggregations are exact:
+10~m (\emph{city10}, city + 2~km), 100~m and 1~km (city and \emph{region} = city + 12~km), a 30~m grid aligned to the native
+Landsat lattice, a 5~m grid for 3-D morphology, and 70/490~m grids aligned to the ECOSTRESS MGRS tile lattice (so the 70~m
+data are never resampled, and every 70~m cell nests exactly 7$\times$7 cells of 10~m). Continuous variables are aggregated
+by area-weighted means, categorical variables by majority plus class fractions, and counts by sums. The rural reference
+ring is the band 2--12~km outside the city boundary.
+
+\paragraph{Data.} Table~\ref{tab:data} lists the inputs. All are open; access is through the Microsoft Planetary Computer
+STAC API (Landsat, Sentinel-2, MODIS, WorldCover, Esri LULC, Copernicus DEM, JRC Global Surface Water), NASA LP~DAAC
+(ECOSTRESS, with an Earthdata login), Google Cloud Storage (Open Buildings 2.5D Temporal), AWS Open Data (Meta/WRI canopy
+height), WorldPop, the Open-Meteo archive (ERA5/ERA5-Land), OpenStreetMap (Overpass), OpenCity (GBA wards), DataMeet (BBMP
+wards), NRSC Bhuvan (WMS), and Google Earth Engine (Dynamic World, Cloud Score+, split-window inputs, global LCZ map).
+
+\begin{table}[ht]\centering\small
+\caption{Datasets used by ThermOS AI.}\label{tab:data}
+\begin{tabular}{p{4.6cm}p{2.3cm}p{6.6cm}}\toprule
+Dataset & Resolution, period & Use \\\midrule
+Landsat 8/9 Collection-2 Level-2 (SR, ST, TRAD, URAD, DRAD, ATRAN, EMIS) & 30~m (TIRS 100~m), 2014--2025 & LST retrieval, LULC at 30~m, SR training targets, HBC priors\\
+Sentinel-2 L2A (SCL masked; Cloud Score+ comparison) & 10/20~m, 2017--2025 & 10~m LULC, LCZ, indices, albedo, SR guidance\\
+MODIS MOD11A2/MYD11A2 v061 & 1~km, 8-day, 2003--2025 & Day--night SUHI climatology and trends\\
+ECOSTRESS ECO\_L2T\_LSTE v002 & 70~m, 2018--2025 & Night LST, night SR, cross-scale test\\
+Google Open Buildings 2.5D Temporal (2016, 2023) & 0.5~m pixels, $\sim$4~m effective & Building height, fraction, volume, counts; DSM\\
+Meta/WRI global canopy height & 1~m & Canopy cover and height; DSM\\
+ESA WorldCover 2021, Esri 10~m LULC 2017/2023, Dynamic World & 10~m & Reference labels, fractions, independent checks\\
+WorldPop R2025A (2025; 1~km age structures) & 100~m & Population, under-5 and 65+ shares\\
+Census 2011 ward counts (GBA delimitation layer) & 369 wards & Population 2011, SC/ST shares\\
+ERA5-Land / ERA5 (Open-Meteo) & 0.1$^\circ$, hourly & Air temperature, humidity, water vapour, radiation\\
+OpenStreetMap & vector & Parks, lakes, land use, roads, hospitals, stations, walk/drive networks\\
+Copernicus GLO-30 DEM; JRC Global Surface Water & 30~m & Terrain, TPI; lake history (restoration candidates)\\
+NRSC Bhuvan KA\_LULC & 1:50\,000 & Independent consistency check\\
+\bottomrule\end{tabular}\end{table}
+
+\section{Methods}\label{sec:methods}
+Figure~\ref{fig:pipeline} summarises the pipeline. Every step is a script in the open-source repository, driven by one
+configuration file and a restartable pipeline runner.
+
+\subsection{Pre-processing}
+Landsat pixels are masked with QA\_PIXEL bits 1--4 (dilated cloud, cirrus, cloud, shadow) plus a two-pixel dilation, since cloud
+edges contaminate thermal pixels; scenes with less than 50\,\% clear city area are discarded. Sentinel-2 composites are
+SCL-masked medians (classes 0, 1, 3, 8, 9, 10 removed); the +1000 DN offset of processing baseline $\ge$04.00 is removed. A
+Cloud Score+ composite ($cs\_cdf\ge0.60$) from Earth Engine is used as a comparison. MODIS pixels keep mandatory QA $=00$, or
+$=01$ with LST error $\le$\SI{2}{K}. ECOSTRESS pixels keep cloud-mask $=0$, plausible LST and view zenith $\le40^\circ$, with a robust
+outlier screen ($|$scene anomaly$|>$\SI{12}{K}). Optical atmospheric correction is inherited from the Level-2 products (LaSRC,
+Sen2Cor); thermal atmospheric correction is part of the LST retrieval below.
+
+Spectral indices: NDVI $=(\rho_{NIR}-\rho_{R})/(\rho_{NIR}+\rho_{R})$, NDBI $=(\rho_{SWIR1}-\rho_{NIR})/(\rho_{SWIR1}+\rho_{NIR})$,
+MNDWI $=(\rho_{G}-\rho_{SWIR1})/(\rho_{G}+\rho_{SWIR1})$, and broadband albedo following \citet{liang2001}:
+$\alpha=0.356\rho_B+0.130\rho_R+0.373\rho_{NIR}+0.085\rho_{SWIR1}+0.072\rho_{SWIR2}-0.0018$.
+Imperviousness is the share of 10~m pixels classified as built-up in each 100~m cell.
+
+\subsection{O1: land use / land cover and Local Climate Zones}
+\paragraph{LULC.} Five classes (built-up, tree canopy, low vegetation, bare, water) are mapped at 10~m from the pre-monsoon
+2024 Sentinel-2 composite with 22 features (10 bands, 6 indices, local NIR texture). Training labels are pixels on which ESA
+WorldCover 2021 and Esri LULC 2023 agree, that pass spectral sanity rules and are spatially homogeneous (3$\times$3). Training and
+test pixels come from disjoint 2~km blocks (70/30), so there is no spatial leakage. Five classifiers are compared:
+(i)~random forest (400 trees); (ii)~an RBF support-vector machine tuned by spatial (block) cross-validation;
+(iii)~a U-Net with a ResNet-34 encoder (ImageNet initialisation, 16 input channels, masked cross-entropy + Dice loss);
+(iv)~Gaussian maximum-likelihood classification (MLC); and (v)~the Hybrid Bayesian Classifier of \citet{kumar2011hbc}, in
+which MLC class priors vary per pixel and are taken from fully-constrained (non-negative, sum-to-one) least-squares unmixing
+of a coarser, spectrally different dataset, here Landsat 30~m surface reflectance. Accuracy is reported as the confusion
+matrix, overall accuracy (OA), user's/producer's accuracy, F1, Cohen's $\kappa$, quantity and allocation disagreement
+\citep{pontius2011}, area-adjusted accuracy and area estimates with 95\,\% confidence intervals \citep{olofsson2014}, and
+pairwise McNemar tests \citep{foody2004}. The test labels above come from consensus reference pixels in held-out 2~km blocks and
+are therefore optimistic. An independent stratified random validation sample of 545 points (Olofsson design, $\ge$75 per map
+class) was labelled blind to the map class by photo-interpretation of $\sim$0.6~m Esri World Imagery chips
+(120$\times$120~m with the 10~m pixel marked). For lack of field staff this interpretation was \emph{AI-assisted}: it was done by a
+multimodal language model (Claude Opus 5.5) and is disclosed as such; mixed pixels were flagged and accuracy is reported for all
+points and for the unambiguous subset. The map is also compared with Dynamic World, WorldCover, Esri LULC and NRSC
+Bhuvan (via a class crosswalk). Sentinel-1 VV/VH backscatter is tested as an additional feature.
+
+\paragraph{LCZ.} The 17 Local Climate Zones of \citet{stewart2012} are mapped at 100~m. Training areas are derived from
+measured morphology: building surface fraction, mean building height, impervious fraction, tree cover and water are assigned to
+LCZ classes using Stewart and Oke's class definitions, and homogeneous 3$\times$3 neighbourhoods are grouped into training
+polygons (also exported as KML for the WUDAPT LCZ Generator). Two classifier families are evaluated with 70/30 polygon-level
+bootstrap splits (WUDAPT protocol): a random forest on per-cell spectral statistics from two seasons, and ResNet-18
+convolutional networks on 32$\times$32 Sentinel-2 patches (320~m) around each cell. The network variants are trained
+from scratch, initialised from ImageNet, initialised from ImageNet with 3-D channels (building height and fraction, canopy,
+sky view factor), and initialised from the SSL4EO-S12 self-supervised Sentinel-2 foundation model \citep{wang2021ssl4eo}.
+Metrics: OA, OA$_u$ (urban classes), OA$_{bu}$ (built vs natural), weighted OA, $\kappa$, macro-F1. A 3$\times$3 majority filter
+post-processes the final map. The map is benchmarked against the global LCZ map of \citet{demuzere2022}. Physical plausibility
+is tested by comparing the measured sky view factor, building and impervious fractions and heights of each predicted class
+with the Stewart--Oke ranges. Following \citet{xu2025}, K-means clusters of morphology are compared with the LCZs (adjusted
+Rand index).
+
+\subsection{O2: land-surface temperature retrieval}
+Three retrievals are computed for every Landsat scene. (a)~The USGS Collection-2 ST product (single channel, ASTER-GED
+emissivity). (b)~Our radiative-transfer single-channel inversion of band~10,
+\begin{equation}
+B(T_s)=\frac{L_{sensor}-L^{\uparrow}-\tau(1-\varepsilon)L^{\downarrow}}{\tau\,\varepsilon},\qquad T_s=\frac{K_2}{\ln\!\left(K_1/B(T_s)+1\right)},
+\end{equation}
+using the per-pixel USGS atmospheric layers ($\tau$, $L^\uparrow$, $L^\downarrow$) with our own emissivity. That emissivity comes
+from the NDVI-threshold method \citep{sobrino2004} with TIRS soil/vegetation emissivities, overridden for water (JRC
+occurrence $\ge$50\,\% or MNDWI$>$0.15) and built-up surfaces. This matters in a city whose surface has changed since the
+2000--2008 ASTER-GED epoch. (c)~The mono-window algorithm \citep{qin2001} driven by ERA5-Land air temperature. The split-window
+algorithm \citep{jimenez2014} is applied to TOA brightness temperatures of bands 10 and 11 (via Earth Engine) with ERA5 water
+vapour. Downstream analysis uses (b). Without in-situ radiometers, LST is validated in four ways: (i)~against the
+USGS Collection-2 ST product over all scenes (bias, RMSE); (ii)~against same-day MODIS MOD11A1 Terra (QC good) at 1~km;
+(iii)~against same-date ECOSTRESS at 70~m, where, as no pair is closer than 2.3~h, only spatial-pattern agreement (correlation and
+anomaly RMSE) is interpreted; and (iv)~on the interiors of permanent lakes (JRC occurrence $\ge$80\,\%, eroded 60~m), whose
+emissivity is known ($\approx$0.99), so that retrieved water LST must agree across retrievals and stay close to ERA5 2~m air temperature. Seasonal composites are medians of
+per-scene anomalies (scene LST minus that scene's city median) together with absolute medians.
+
+MODIS 8-day LST (Terra $\sim$10:30/22:30, Aqua $\sim$13:30/01:30 local solar time) gives 2003--2025 climatologies; Mann--Kendall
+tests and Sen's slopes quantify trends, and per-pixel view times document orbit drift. ECOSTRESS overpasses are binned by
+local time (night 21:00--03:00 IST, afternoon 13:00--16:00, morning 09:00--11:30) and composited per season.
+
+\subsection{O2: guided deep thermal super-resolution to 10~m}
+Native thermal resolution is 100~m (Landsat) and 70~m (ECOSTRESS). We estimate the sub-pixel distribution at 10~m with
+networks guided by 19 channels: NDVI, NDBI, MNDWI, albedo, NIR, SWIR1, red, building fraction, mean building height, building
+volume density, canopy cover, mean canopy height, sky view factor, topographic position index, water occurrence and four
+WorldCover fractions. Because no 10~m truth exists, training follows Wald's protocol \citep{wald1997}: the network learns to
+reconstruct 100~m Landsat LST from its 1~km block means (day, factor 10) and 70~m ECOSTRESS night LST from its 490~m block means
+(factor 7), and is then applied one scale down (100~m$\to$10~m, 70~m$\to$10~m), assuming scale invariance.
+Two architectures are compared: a two-branch guided residual CNN (EDSR-style, 16 residual blocks, $\sim$1.2~M parameters)
+and a lightweight SwinIR-style transformer \citep{liang2021swinir} run in upscale-1 mode on pre-upsampled inputs (shifted-window
+attention, $\sim$0.4~M parameters). The loss is
+\begin{equation}
+\mathcal{L}=\lVert\hat y-y\rVert_1+\lambda_1\,(1-\mathrm{SSIM}(\hat y,y))+\lambda_2\,\lVert\mathrm{AvgPool}_f(\hat y)-x_{LR}\rVert_1,
+\end{equation}
+where the last term is a physical aggregation-consistency constraint ($\lambda_1=0.2$, $\lambda_2=0.5$). At inference an iterative
+back-projection makes every coarse cell's mean equal to the observation, so the 10~m maps never contradict the satellite.
+Baselines are bicubic interpolation, TsHARP \citep{agam2007}, DisTrad \citep{kustas2003}, random-forest downscaling
+\citep{hutengs2016} and area-to-point regression kriging \citep{wang2015atprk}; our ATPRK implementation exploits the regular
+block lattice, so the kriging weights reduce to $f^2$ small convolutions. Hold-outs are a checkerboard of 8~km city blocks
+(spatial) and the most recent year (temporal). Metrics are RMSE, MAE, bias, $R^2$, SSIM, PSNR and gradient correlation, with
+bootstrap confidence intervals and Wilcoxon tests against bicubic. Ablations remove the 3-D guidance or the physics loss, and
+three seeds form an ensemble whose spread is the uncertainty map. A cross-scale test applies the day model to ECOSTRESS
+morning scenes (700~m$\to$70~m).
+
+\subsection{O2: surface urban heat island and UTFVI}
+Three SUHI intensity definitions are reported. The \emph{urban--rural} definition compares built-up GBA cells with the rural
+ring (built-up $<$10\,\%, water $<$10\,\%, elevation within $\pm$50~m of the urban median; in the spirit of \citet{peng2012}).
+The \emph{LCZ-based} definition is the difference of each LCZ from LCZ~D, as \citet{stewart2012} recommend. The
+\emph{ward-level} definition is each ward's mean minus the rural reference. Differences among LCZs are tested with
+Kruskal--Wallis and Holm-corrected pairwise Mann--Whitney tests. The urban thermal field variance index,
+$\mathrm{UTFVI}=(T_s-\bar T)/T_s$, is computed in kelvin and classified with the six ecological-evaluation thresholds of
+\citet{liu2011utfvi}.
+
+\subsection{3-D urban morphology (GRASS GIS)}
+A 5~m digital surface model is built as DEM~+~max(building height, canopy height), using Open Buildings 2.5D 2023
+(presence $\ge$0.3) and Meta/WRI canopy height. In GRASS GIS 8.5, \texttt{r.horizon} computes horizon angles in 16 directions
+(100~m), and the sky view factor is $\mathrm{SVF}=1-\frac{1}{n}\sum_i\sin\gamma_i$ \citep{zaksek2011}, as the
+\texttt{r.skyview} add-on computes it. \texttt{r.sunmask} produces cast shadows for every focal Landsat scene using that
+scene's own sun azimuth and elevation, averaged into a shadow fraction at overpass time. \texttt{r.sun} (mode~1, with
+shading) gives cumulative beam irradiance from 07:00 to 10:00 local solar time. A parallel numba implementation of the same
+SVF algorithm covers the whole 12\,200$\times$11\,800 region grid in about 20~s and is cross-validated against GRASS. Building
+metrics (plan fraction, presence-weighted mean height, maximum height, volume density, count density), canopy metrics
+(cover, mean height, tree height, volume), terrain (elevation, TPI) and water occurrence are aggregated to 10, 70 and 100~m with
+identical formulas.
+
+\subsection{Spatial statistics}
+Global Moran's $I$, local Moran's $I$ (LISA; \citealp{anselin1995}) and Getis--Ord $G_i^*$ \citep{getis1992} are computed for
+day and night LST on three zonings: 369 wards (Queen contiguity), a 500~m grid (8 nearest neighbours) and H3 resolution-9
+hexagons. All weights are row-standardised, inference uses 999 conditional permutations, and local statistics are
+Benjamini--Hochberg FDR-corrected at 5\,\%. A distance-band weight matrix provides sensitivity analysis. Bivariate LISA
+relates night LST to building volume and day LST to canopy. A correlogram and an empirical semivariogram of observed day LST
+give the practical range used as the spatial cross-validation block size. Comparing the three zonings illustrates the modifiable
+areal unit problem (MAUP).
+
+\subsection{O3: driver attribution}
+Driver models are fitted to \emph{observed} LST only (Landsat day composite at 100~m; ECOSTRESS night composite aggregated to
+100~m), never to the super-resolved output, which used the same variables as guidance and would make attribution circular.
+The proposal's 2-D drivers (NDVI, NDBI, MNDWI, imperviousness) and 3-D drivers (building height and volume, SVF, canopy height)
+are complemented by albedo (needed to simulate cool roofs), canopy cover at 100/300/500~m (spill-over), water fraction and
+distance to water and parks, elevation and TPI, and shadow fraction and morning irradiance. Ordinary least squares (VIF-pruned),
+GWR and MGWR \citep{fotheringham2017,oshan2019} are fitted on a 1~km grid (798 cells, which keeps MGWR backfitting tractable) and on the wards, with the lake effect entered as log distance to water. Random forests and XGBoost (tuned
+with Optuna in nested spatial cross-validation) are fitted at 100~m. Random and spatial block 5-fold cross-validation are
+reported side by side \citep{roberts2017,ploton2020}. TreeSHAP \citep{lundberg2017,lundberg2020} gives global and grouped
+(2-D vs 3-D) importances, dependence and interaction values, per-cell SHAP maps and a dominant-driver map. Threshold effects
+come from one-breakpoint segmented regression on SHAP dependence curves, with bootstrap confidence intervals, confirmed with
+accumulated local effects. Local SHAP effects are correlated with MGWR local partial effects (triangulation), and GeoShapley
+\citep{li2024geoshapley} separates the intrinsic location effect. A 3-D ablation quantifies the value of 3-D form.
+
+\subsection{O4: heat-vulnerability index}
+Population for 2025 (WorldPop R2025A) is redistributed within each ward in proportion to residential building volume
+(dasymetric mapping, \citealp{mennis2003}), with industrial, commercial and institutional land and LCZ~8/10 down-weighted;
+ward totals are preserved. Indicators fall in four dimensions:
+\begin{itemize}
+\item night exposure: mean and 90th-percentile night LST;
+\item day exposure: mean and 90th-percentile day LST, and the share of area in the worse/worst UTFVI classes;
+\item population and sensitivity: density, heat-exposed population, under-5 and 65+ shares, and SC/ST share;
+\item lack of adaptive capacity: canopy cover, share of residents within a 300~m walk of a park or lake on the OSM network, and distance to health care.
+\end{itemize}
+Indicators are min--max normalised and combined by weighted overlay. Weights are equal, from the Analytic Hierarchy Process
+(\citealp{saaty1980}; consistency ratio reported), or from PCA (SoVI-style; \citealp{cutter2003}). A 100~m raster overlay is
+compared with the ward-level vector overlay. Robustness is quantified with 1000 Dirichlet weight draws (median rank and 90\,\%
+rank interval per ward) and Sobol total-order indices.
+
+\subsection{O5: counterfactual cooling scenarios and optimisation}
+Three interventions are simulated on feasible sites:
+\begin{itemize}
+\item \textbf{trees}: +10/20/30 percentage points of canopy cover, placed only on 10~m pixels of open \emph{vegetated} ground
+(LULC low vegetation, canopy $<$40\,\%);
+\item \textbf{cool roofs}: 25/50/100\,\% of the eligible roof area coated to albedo 0.60, only on mapped building roofs
+(Open Buildings 2.5D presence);
+\item \textbf{lake restoration}: 50/100\,\% of each lake's restorable area plus a 30~m tree belt, where restorable means former
+lake bed (JRC maximum water extent) that is today empty open land in parcels of at least 0.25~ha, outside the current lake outline.
+\end{itemize}
+Feasibility is decided pixel by pixel at 10~m from real data, and every rule was checked visually against
+$\sim$0.6~m imagery. Excluded everywhere: buildings (Open Buildings 2.5D 2023, 5~m presence), every OSM street and footpath
+(including lake bunds; major roads and rail/metro lines widened by one pixel), open water and whole lake footprints (including reed
+beds and islands), and OSM airfields, stadiums, tracks, sports centres, pitches, playgrounds, golf courses, military, railway and
+quarry land. Trees are additionally excluded from farmland, construction sites and former lake beds; bare ground is excluded because
+in this LULC map it also contains paving. Inside the 369 wards no former lake bed remains open land (it is built over, paved or a
+road), so lake expansion is only possible on the urban fringe.
+Interventions are translated into feature changes using relationships estimated from the city's own data. Focal features are
+updated so each unit also cools its neighbours. The change in LST is predicted by the day and night XGBoost models, and the
+benefit is vulnerability-weighted cooling, $\sum_c \mathrm{pop}_c\,\mathrm{HVI}_c\,(0.6\,\Delta T^{night}_c+0.4\,\Delta T^{day}_c)$.
+Costs are parameterised from public sources (e.g.\ the Telangana Cool Roof Policy, about ₹300/m$^2$), with $\pm$50\,\% sensitivity. Three
+optimisers are compared:
+\begin{itemize}
+\item an integer linear programme (multiple-choice knapsack with a budget, at most one level per unit, and an equity constraint of at least 40\,\% of spend in the most vulnerable fifth of wards), solved with HiGHS;
+\item a greedy benefit/cost heuristic;
+\item NSGA-II \citep{deb2002} with the full model in the loop, which yields a day--night Pareto front.
+\end{itemize}
+Baselines are random, hottest-first, most-vulnerable-first, uniform-per-ward and single-intervention plans, all evaluated jointly
+through the models (the additivity gap is reported). Counterfactuals outside the models' area of applicability
+\citep{meyer2021} are flagged. In a natural experiment, a model trained on 2023--25 features predicts the LST change caused by
+real land changes between 2016/17 and 2023/25, and the prediction is compared with the observed change.
+
+\subsection{Web-GIS application and cartography}
+All results are delivered in a web application (``ThermOS AI'') with a FastAPI back end and a MapLibre GL + Chart.js front end,
+started with \texttt{bin/web}. It has eleven pages:
+\begin{itemize}
+\item overview; a 10~m heat map (day/night LST, land cover and city form, with a two-layer swipe comparison); statistically
+tested hotspots (LISA, Gi*);
+\item causes of heat (SHAP, thresholds, MGWR); who is at risk (HVI with live re-weighting); how accurate (all validation results);
+\item a cooling planner that re-solves the city-wide HiGHS ILP live for any budget, equity share and intervention mix and shows
+the chosen 10~m sites; a report page for each ward; ``Ask ThermOS'' (plain-English questions translated to SQL over the ward
+table); a validation-labelling page; and an about/data page.
+\end{itemize}
+\paragraph{Ward simulator.} The ward page includes an ``Improve this ward'' simulator. The user picks a number of trees, an area of
+cool roof or an area of lake restoration, or asks for the best mix for a budget (a ward-level ILP). The amount is placed on the
+ward's feasible 10~m sites, best cells first by predicted cooling per rupee. The 100~m feature grids are then changed exactly as in
+the city-wide scenarios (including the 300/500~m focal features), and the day and night XGBoost models re-predict every cell within
+600~m of the ward jointly, so spill-over into neighbouring wards is captured. The simulator reports the ward-mean day and night
+change, the strongest local cooling, the area cooled by at least 0.1/0.5/1~K, residents of cooled cells (with children under five
+and people over 65), neighbouring wards that also benefit, the cost, and indicative CO$_2$ uptake (21~kg per tree per year) and
+air-conditioning electricity saved (extra reflected solar energy $\times$ 0.12 roof transmission $\div$ COP 3). These are
+model-based estimates with the same limits as the city plan. If the models or data cannot be loaded, the simulator reports an
+error; it never shows placeholder numbers.
+
+Rasters are served as pre-rendered XYZ tiles. An earlier Streamlit prototype (\texttt{app/Home.py}) is kept for reference only. Publication maps are
+produced in QGIS 3.44 (print layouts with legend, scale bar, north arrow, locator inset, CRS and source statements) together
+with an atlas of 369 ward profiles.

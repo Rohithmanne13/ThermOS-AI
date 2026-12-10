@@ -1,0 +1,6 @@
+,ref_Built-up,ref_Tree canopy,ref_Low vegetation,ref_Bare,ref_Water
+map_Built-up,400,0,0,212,0
+map_Tree canopy,0,392,1,0,0
+map_Low vegetation,0,8,399,0,0
+map_Bare,0,0,0,188,0
+map_Water,0,0,0,0,400

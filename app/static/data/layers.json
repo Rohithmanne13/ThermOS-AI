@@ -1,0 +1,672 @@
+{
+  "lst_day_10m": {
+    "title": "Day LST 10 m (pre-monsoon median, \u00b0C)",
+    "group": "heat",
+    "units": "\u00b0C",
+    "note": "Guided ResNet super-resolution of Landsat 100 m LST, median of the 2023\u20132025 pre-monsoon scenes (~10:40 IST).",
+    "type": "continuous",
+    "vmin": 32.94633483886719,
+    "vmax": 45.39796447753906,
+    "colors": [
+      "#000004",
+      "#320a5e",
+      "#781c6d",
+      "#bc3754",
+      "#ed6925",
+      "#fbb61a",
+      "#fcffa4"
+    ]
+  },
+  "lst_night_10m": {
+    "title": "Night LST 10 m (pre-monsoon median, \u00b0C)",
+    "group": "heat",
+    "units": "\u00b0C",
+    "note": "Guided ResNet super-resolution of the ECOSTRESS 70 m night composite (21:00\u201303:00 IST).",
+    "type": "continuous",
+    "vmin": 20.42181968688965,
+    "vmax": 24.17218589782715,
+    "colors": [
+      "#000004",
+      "#320a5e",
+      "#781c6d",
+      "#bc3754",
+      "#ed6925",
+      "#fbb61a",
+      "#fcffa4"
+    ]
+  },
+  "lst_day_unc": {
+    "title": "Day LST 10 m \u2014 ensemble uncertainty (SD, K)",
+    "group": "heat",
+    "units": "K",
+    "note": "",
+    "type": "continuous",
+    "vmin": 0.029147502034902573,
+    "vmax": 0.6891999244689941,
+    "colors": [
+      "#440154",
+      "#443983",
+      "#31688e",
+      "#21918c",
+      "#35b779",
+      "#90d743",
+      "#fde725"
+    ]
+  },
+  "lst_day_obs100": {
+    "title": "Day LST observed (Landsat 100 m, \u00b0C)",
+    "group": "heat",
+    "units": "\u00b0C",
+    "note": "",
+    "type": "continuous",
+    "vmin": 34.07046127319336,
+    "vmax": 45.3765754699707,
+    "colors": [
+      "#000004",
+      "#320a5e",
+      "#781c6d",
+      "#bc3754",
+      "#ed6925",
+      "#fbb61a",
+      "#fcffa4"
+    ]
+  },
+  "lst_night_obs70": {
+    "title": "Night LST observed (ECOSTRESS 70 m, \u00b0C)",
+    "group": "heat",
+    "units": "\u00b0C",
+    "note": "",
+    "type": "continuous",
+    "vmin": 20.250015258789062,
+    "vmax": 23.92999267578125,
+    "colors": [
+      "#000004",
+      "#320a5e",
+      "#781c6d",
+      "#bc3754",
+      "#ed6925",
+      "#fbb61a",
+      "#fcffa4"
+    ]
+  },
+  "suhi_night_10m": {
+    "title": "Night LST minus rural reference (K)",
+    "group": "heat",
+    "units": "K",
+    "note": "",
+    "type": "continuous",
+    "vmin": -4,
+    "vmax": 4,
+    "colors": [
+      "#053061",
+      "#3783bb",
+      "#a7d0e4",
+      "#f7f6f6",
+      "#f7b799",
+      "#c94741",
+      "#67001f"
+    ]
+  },
+  "suhi_day_10m": {
+    "title": "Day LST minus rural reference (K)",
+    "group": "heat",
+    "units": "K",
+    "note": "",
+    "type": "continuous",
+    "vmin": -8,
+    "vmax": 8,
+    "colors": [
+      "#053061",
+      "#3783bb",
+      "#a7d0e4",
+      "#f7f6f6",
+      "#f7b799",
+      "#c94741",
+      "#67001f"
+    ]
+  },
+  "utfvi_day": {
+    "title": "UTFVI day (ecological evaluation)",
+    "group": "heat",
+    "units": "",
+    "note": "",
+    "type": "categorical",
+    "names": [
+      "None (excellent)",
+      "Weak (good)",
+      "Middle (normal)",
+      "Strong (bad)",
+      "Stronger (worse)",
+      "Strongest (worst)"
+    ],
+    "colors": [
+      "#1a9850",
+      "#91cf60",
+      "#d9ef8b",
+      "#fee08b",
+      "#fc8d59",
+      "#d73027"
+    ]
+  },
+  "utfvi_night": {
+    "title": "UTFVI night (ecological evaluation)",
+    "group": "heat",
+    "units": "",
+    "note": "",
+    "type": "categorical",
+    "names": [
+      "None (excellent)",
+      "Weak (good)",
+      "Middle (normal)",
+      "Strong (bad)",
+      "Stronger (worse)",
+      "Strongest (worst)"
+    ],
+    "colors": [
+      "#1a9850",
+      "#91cf60",
+      "#d9ef8b",
+      "#fee08b",
+      "#fc8d59",
+      "#d73027"
+    ]
+  },
+  "lulc": {
+    "title": "Land use / land cover 10 m (best classifier)",
+    "group": "land",
+    "units": "",
+    "note": "",
+    "type": "categorical",
+    "names": [
+      "Built-up",
+      "Tree canopy",
+      "Low vegetation",
+      "Bare",
+      "Water"
+    ],
+    "colors": [
+      "#d7301f",
+      "#1a9850",
+      "#a6d96a",
+      "#d9b365",
+      "#2b83ba"
+    ]
+  },
+  "lcz": {
+    "title": "Local Climate Zones 100 m (CNN)",
+    "group": "land",
+    "units": "",
+    "note": "",
+    "type": "categorical",
+    "names": [
+      "1 Compact high-rise",
+      "2 Compact mid-rise",
+      "3 Compact low-rise",
+      "4 Open high-rise",
+      "5 Open mid-rise",
+      "6 Open low-rise",
+      "7 Lightweight low-rise",
+      "8 Large low-rise",
+      "9 Sparsely built",
+      "10 Heavy industry",
+      "A Dense trees",
+      "B Scattered trees",
+      "C Bush, scrub",
+      "D Low plants",
+      "E Bare rock or paved",
+      "F Bare soil or sand",
+      "G Water"
+    ],
+    "colors": [
+      "#8c0000",
+      "#d10000",
+      "#ff0000",
+      "#bf4d00",
+      "#ff6600",
+      "#ff9955",
+      "#faee05",
+      "#bcbcbc",
+      "#ffccaa",
+      "#555555",
+      "#006a00",
+      "#00aa00",
+      "#648525",
+      "#b9db79",
+      "#000000",
+      "#fbf7ae",
+      "#6a6aff"
+    ]
+  },
+  "form_bldg_h_mean": {
+    "title": "Mean building height (m)",
+    "group": "form",
+    "units": "m",
+    "note": "",
+    "type": "continuous",
+    "vmin": 0.0,
+    "vmax": 12.287812232971191,
+    "colors": [
+      "#000004",
+      "#2c115f",
+      "#721f81",
+      "#b73779",
+      "#f1605d",
+      "#feb078",
+      "#fcfdbf"
+    ]
+  },
+  "form_canopy_cover": {
+    "title": "Tree canopy cover",
+    "group": "form",
+    "units": "fraction",
+    "note": "",
+    "type": "continuous",
+    "vmin": 0.0,
+    "vmax": 1.0,
+    "colors": [
+      "#f7fcf5",
+      "#dbf1d6",
+      "#aedea7",
+      "#73c476",
+      "#37a055",
+      "#0b7734",
+      "#00441b"
+    ]
+  },
+  "form_svf": {
+    "title": "Sky view factor",
+    "group": "form",
+    "units": "0\u20131",
+    "note": "",
+    "type": "continuous",
+    "vmin": 0.48074018955230713,
+    "vmax": 0.986825168132782,
+    "colors": [
+      "#00224e",
+      "#2a3f6d",
+      "#575d6d",
+      "#7d7c78",
+      "#a59c74",
+      "#d2c060",
+      "#fee838"
+    ]
+  },
+  "form_bldg_vol": {
+    "title": "Building volume density (m\u00b3/m\u00b2)",
+    "group": "form",
+    "units": "m\u00b3/m\u00b2",
+    "note": "",
+    "type": "continuous",
+    "vmin": 0.0,
+    "vmax": 8.179269790649414,
+    "colors": [
+      "#000004",
+      "#2c115f",
+      "#721f81",
+      "#b73779",
+      "#f1605d",
+      "#feb078",
+      "#fcfdbf"
+    ]
+  },
+  "form_albedo": {
+    "title": "Broadband albedo (Sentinel-2, Liang 2001)",
+    "group": "form",
+    "units": "0\u20131",
+    "note": "",
+    "type": "continuous",
+    "vmin": 0.10506264865398407,
+    "vmax": 0.29688766598701477,
+    "colors": [
+      "#000000",
+      "#333333",
+      "#686868",
+      "#979797",
+      "#c6c6c6",
+      "#e9e9e9",
+      "#ffffff"
+    ]
+  },
+  "form_ndvi": {
+    "title": "NDVI (Sentinel-2, pre-monsoon 2024)",
+    "group": "form",
+    "units": "",
+    "note": "",
+    "type": "continuous",
+    "vmin": 0.026196273043751717,
+    "vmax": 0.6928561925888062,
+    "colors": [
+      "#ffffe5",
+      "#edf8b2",
+      "#bce395",
+      "#77c679",
+      "#379e54",
+      "#0b713b",
+      "#004529"
+    ]
+  },
+  "shap_lst_day_imperv": {
+    "title": "SHAP of Imperviousness \u2014 day (K)",
+    "group": "drivers",
+    "units": "K",
+    "note": "",
+    "type": "continuous",
+    "vmin": -2,
+    "vmax": 2,
+    "colors": [
+      "#053061",
+      "#3783bb",
+      "#a7d0e4",
+      "#f7f6f6",
+      "#f7b799",
+      "#c94741",
+      "#67001f"
+    ]
+  },
+  "shap_lst_day_canopy_cover_300m": {
+    "title": "SHAP of Canopy cover (300 m) \u2014 day (K)",
+    "group": "drivers",
+    "units": "K",
+    "note": "",
+    "type": "continuous",
+    "vmin": -2,
+    "vmax": 2,
+    "colors": [
+      "#053061",
+      "#3783bb",
+      "#a7d0e4",
+      "#f7f6f6",
+      "#f7b799",
+      "#c94741",
+      "#67001f"
+    ]
+  },
+  "shap_lst_day_albedo": {
+    "title": "SHAP of Albedo \u2014 day (K)",
+    "group": "drivers",
+    "units": "K",
+    "note": "",
+    "type": "continuous",
+    "vmin": -2,
+    "vmax": 2,
+    "colors": [
+      "#053061",
+      "#3783bb",
+      "#a7d0e4",
+      "#f7f6f6",
+      "#f7b799",
+      "#c94741",
+      "#67001f"
+    ]
+  },
+  "shap_lst_day_bldg_vol": {
+    "title": "SHAP of Building volume \u2014 day (K)",
+    "group": "drivers",
+    "units": "K",
+    "note": "",
+    "type": "continuous",
+    "vmin": -2,
+    "vmax": 2,
+    "colors": [
+      "#053061",
+      "#3783bb",
+      "#a7d0e4",
+      "#f7f6f6",
+      "#f7b799",
+      "#c94741",
+      "#67001f"
+    ]
+  },
+  "shap_lst_day_svf": {
+    "title": "SHAP of Sky view factor \u2014 day (K)",
+    "group": "drivers",
+    "units": "K",
+    "note": "",
+    "type": "continuous",
+    "vmin": -2,
+    "vmax": 2,
+    "colors": [
+      "#053061",
+      "#3783bb",
+      "#a7d0e4",
+      "#f7f6f6",
+      "#f7b799",
+      "#c94741",
+      "#67001f"
+    ]
+  },
+  "shap_lst_day_ndvi": {
+    "title": "SHAP of NDVI \u2014 day (K)",
+    "group": "drivers",
+    "units": "K",
+    "note": "",
+    "type": "continuous",
+    "vmin": -2,
+    "vmax": 2,
+    "colors": [
+      "#053061",
+      "#3783bb",
+      "#a7d0e4",
+      "#f7f6f6",
+      "#f7b799",
+      "#c94741",
+      "#67001f"
+    ]
+  },
+  "dominant_lst_day": {
+    "title": "Dominant heat driver \u2014 day",
+    "group": "drivers",
+    "units": "",
+    "note": "",
+    "type": "categorical",
+    "names": [
+      "2-D surface (proposal)",
+      "3-D form (proposal)",
+      "albedo",
+      "vegetation (added)",
+      "water/park proximity",
+      "terrain",
+      "solar/shading",
+      "density"
+    ],
+    "colors": [
+      "#e41a1c",
+      "#984ea3",
+      "#ffff33",
+      "#4daf4a",
+      "#377eb8",
+      "#a65628",
+      "#ff7f00",
+      "#f781bf"
+    ]
+  },
+  "shap_lst_night_imperv": {
+    "title": "SHAP of Imperviousness \u2014 night (K)",
+    "group": "drivers",
+    "units": "K",
+    "note": "",
+    "type": "continuous",
+    "vmin": -2,
+    "vmax": 2,
+    "colors": [
+      "#053061",
+      "#3783bb",
+      "#a7d0e4",
+      "#f7f6f6",
+      "#f7b799",
+      "#c94741",
+      "#67001f"
+    ]
+  },
+  "shap_lst_night_canopy_cover_300m": {
+    "title": "SHAP of Canopy cover (300 m) \u2014 night (K)",
+    "group": "drivers",
+    "units": "K",
+    "note": "",
+    "type": "continuous",
+    "vmin": -2,
+    "vmax": 2,
+    "colors": [
+      "#053061",
+      "#3783bb",
+      "#a7d0e4",
+      "#f7f6f6",
+      "#f7b799",
+      "#c94741",
+      "#67001f"
+    ]
+  },
+  "shap_lst_night_albedo": {
+    "title": "SHAP of Albedo \u2014 night (K)",
+    "group": "drivers",
+    "units": "K",
+    "note": "",
+    "type": "continuous",
+    "vmin": -2,
+    "vmax": 2,
+    "colors": [
+      "#053061",
+      "#3783bb",
+      "#a7d0e4",
+      "#f7f6f6",
+      "#f7b799",
+      "#c94741",
+      "#67001f"
+    ]
+  },
+  "shap_lst_night_bldg_vol": {
+    "title": "SHAP of Building volume \u2014 night (K)",
+    "group": "drivers",
+    "units": "K",
+    "note": "",
+    "type": "continuous",
+    "vmin": -2,
+    "vmax": 2,
+    "colors": [
+      "#053061",
+      "#3783bb",
+      "#a7d0e4",
+      "#f7f6f6",
+      "#f7b799",
+      "#c94741",
+      "#67001f"
+    ]
+  },
+  "shap_lst_night_svf": {
+    "title": "SHAP of Sky view factor \u2014 night (K)",
+    "group": "drivers",
+    "units": "K",
+    "note": "",
+    "type": "continuous",
+    "vmin": -2,
+    "vmax": 2,
+    "colors": [
+      "#053061",
+      "#3783bb",
+      "#a7d0e4",
+      "#f7f6f6",
+      "#f7b799",
+      "#c94741",
+      "#67001f"
+    ]
+  },
+  "shap_lst_night_ndvi": {
+    "title": "SHAP of NDVI \u2014 night (K)",
+    "group": "drivers",
+    "units": "K",
+    "note": "",
+    "type": "continuous",
+    "vmin": -2,
+    "vmax": 2,
+    "colors": [
+      "#053061",
+      "#3783bb",
+      "#a7d0e4",
+      "#f7f6f6",
+      "#f7b799",
+      "#c94741",
+      "#67001f"
+    ]
+  },
+  "dominant_lst_night": {
+    "title": "Dominant heat driver \u2014 night",
+    "group": "drivers",
+    "units": "",
+    "note": "",
+    "type": "categorical",
+    "names": [
+      "2-D surface (proposal)",
+      "3-D form (proposal)",
+      "albedo",
+      "vegetation (added)",
+      "water/park proximity",
+      "terrain",
+      "solar/shading",
+      "density"
+    ],
+    "colors": [
+      "#e41a1c",
+      "#984ea3",
+      "#ffff33",
+      "#4daf4a",
+      "#377eb8",
+      "#a65628",
+      "#ff7f00",
+      "#f781bf"
+    ]
+  },
+  "plan_dT_night": {
+    "title": "Optimised plan: night LST change (K)",
+    "group": "plan",
+    "units": "K",
+    "note": "",
+    "type": "continuous",
+    "vmin": -1.0,
+    "vmax": 0,
+    "colors": [
+      "#08306b",
+      "#105ba4",
+      "#3787c0",
+      "#6caed6",
+      "#abd0e6",
+      "#d6e6f4",
+      "#f7fbff"
+    ]
+  },
+  "plan_dT_day": {
+    "title": "Optimised plan: day LST change (K)",
+    "group": "plan",
+    "units": "K",
+    "note": "",
+    "type": "continuous",
+    "vmin": -2.0,
+    "vmax": 0,
+    "colors": [
+      "#08306b",
+      "#105ba4",
+      "#3787c0",
+      "#6caed6",
+      "#abd0e6",
+      "#d6e6f4",
+      "#f7fbff"
+    ]
+  },
+  "hvi_100m": {
+    "title": "Heat-vulnerability (100 m raster overlay)",
+    "group": "people",
+    "units": "0\u20131",
+    "note": "",
+    "type": "continuous",
+    "vmin": 0.2260894924402237,
+    "vmax": 0.6975640058517456,
+    "colors": [
+      "#ffffcc",
+      "#ffe793",
+      "#febf5a",
+      "#fd8c3c",
+      "#f43d25",
+      "#c90823",
+      "#800026"
+    ]
+  }
+}

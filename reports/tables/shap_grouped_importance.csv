@@ -1,0 +1,17 @@
+target,group,mean_abs_grouped_shap
+lst_day,2-D surface (proposal),1.1819816
+lst_day,3-D form (proposal),0.21525565
+lst_day,albedo,0.09614263
+lst_day,vegetation (added),0.4374075
+lst_day,water/park proximity,0.21671118
+lst_day,terrain,0.1129126
+lst_day,solar/shading,0.04625015
+lst_day,density,0.19110192
+lst_night,2-D surface (proposal),0.13191731
+lst_night,3-D form (proposal),0.1394213
+lst_night,albedo,0.086255
+lst_night,vegetation (added),0.06651523
+lst_night,water/park proximity,0.0919376
+lst_night,terrain,0.17129074
+lst_night,solar/shading,0.05247049
+lst_night,density,0.14808653

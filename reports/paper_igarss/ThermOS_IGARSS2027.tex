@@ -1,0 +1,217 @@
+\documentclass[conference,a4paper]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage[hidelinks]{hyperref}
+\usepackage[cmex10]{amsmath}
+\usepackage{amssymb,amsfonts}
+\interdisplaylinepenalty=2500
+\usepackage{dblfloatfix}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage[numbers,compress]{natbib}
+\usepackage{bm}
+
+\begin{document}
+
+\title{\uppercase{Physics-constrained guided super-resolution of day and night land-surface temperature to 10\,m
+for explainable urban heat mitigation planning in Bengaluru}}
+
+\author{\IEEEauthorblockN{Manne Rohith Sai, Sunnapu Suhith Reddy, Attuluri Aakash, Chandala Tharun Sai Pranav}
+\IEEEauthorblockA{\textit{International Institute of Information Technology Bangalore}\\
+Bengaluru, India}}
+
+\maketitle
+
+\begin{abstract}
+Urban heat mitigation needs land-surface temperature (LST) at street scale, by day and by night. Satellite thermal sensors provide
+100\,m (Landsat), 70\,m (ECOSTRESS) or 1\,km (MODIS). We present ThermOS AI, an open pipeline that super-resolves LST to 10\,m and
+turns the maps into explainable, budget-optimal cooling plans for Bengaluru, India. A guided residual network and a SwinIR
+variant use Sentinel-2 spectra and 3-D urban form (building height, sky-view factor, canopy height). They are trained with Wald's
+protocol and a loss that conserves coarse-scale energy, enforced exactly at inference by back-projection. On spatial hold-out blocks
+from 75 Landsat scenes, daytime RMSE is 0.86\,K, against 1.69\,K for bicubic interpolation and 1.36--1.88\,K for TsHARP, DisTrad,
+random forest and ATPRK; 3-D features reduce the error by 5\,\%. LST from our single-channel retrieval agrees with the USGS
+product to 0.94\,K and with air temperature over lakes to 0.6\,K. MODIS (2003--2025) and the 10\,m maps both show a daytime
+surface cool island ($-$0.9 to $-$1.3\,K) but a night heat island (+1.2 to +2.3\,K) that grows by 0.46\,K per decade. SHAP and
+multiscale geographically weighted regression agree on the drivers, which have actionable thresholds (NDVI $\approx$0.20,
+imperviousness $\approx$0.66). An equity-constrained integer programme over physically feasible 10\,m sites delivers 7.8 times the vulnerability-weighted cooling of
+a random plan of equal cost, and a natural experiment confirms the model's counterfactuals ($r=0.73$).
+\end{abstract}
+
+\begin{IEEEkeywords}
+land-surface temperature, super-resolution, urban heat island, explainable AI, Landsat, ECOSTRESS, GIS
+\end{IEEEkeywords}
+
+\section{Introduction}
+Heat stress in tropical cities is driven by processes at the scale of a street, a roof or a tree crown, but satellite thermal
+observations are 7--100 times coarser. Classical thermal sharpening (TsHARP, DisTrad, ATPRK) regresses LST on a few spectral
+indices and assumes the relationship holds across scales \citep{kustas2003,agam2007,wang2015atprk}. Deep super-resolution
+\citep{lim2017,liang2021swinir} has rarely been applied to LST with physical constraints, night-time data, or 3-D urban form.
+Bengaluru is an important test case. Its irrigated, tree-lined core is cooler than its dry rural surroundings by day, a daytime
+surface cool island also reported for other Indian cities \citep{shastri2017}, while its night heat island is the
+health-relevant signal. This paper contributes:
+\begin{itemize}
+\item physics-constrained guided super-resolution of day (Landsat) and night (ECOSTRESS) LST to 10\,m, benchmarked against six
+baselines on spatial and temporal hold-outs;
+\item triangulated driver attribution (SHAP vs MGWR) with 3-D form from GRASS GIS;
+\item a budget- and equity-constrained intervention optimiser, checked by a natural experiment;
+\item an open dataset and a reproducible pipeline.
+\end{itemize}
+
+\section{Data and methods}
+\subsection{Data and LST retrieval}
+The study area covers the 369 wards of the Greater Bengaluru Authority (717\,km$^2$) and a 2--12\,km rural ring. All layers are
+warped once onto nested UTM~43N grids (10/30/70/100/1000\,m).
+
+\textbf{LST sources.} We use 116 clear Landsat 8/9 Collection-2 scenes (2014--2025), 184 ECOSTRESS overpasses (51 at night) and
+MODIS MOD/MYD11A2 for 2003--2025. Day LST is retrieved with the single-channel radiative-transfer equation, using the USGS
+atmospheric terms and an NDVI-threshold emissivity \citep{sobrino2004}. It is validated against the USGS ST product, same-day MODIS,
+same-date ECOSTRESS, and the interiors of permanent lakes, whose emissivity is known, using ERA5 air temperature.
+
+\textbf{Guidance features.} These are 19 channels: Sentinel-2 dry-season median bands and indices, albedo, and 3-D form. The 3-D
+form comes from Google Open Buildings 2.5D and Meta canopy height, with a sky-view factor computed with GRASS \texttt{r.horizon}
+\citep{zaksek2011}. A numba replica agrees with GRASS to $r=0.999$.
+
+\subsection{Guided super-resolution}
+Following Wald's protocol \citep{wald1997}, the network learns 1\,km$\rightarrow$100\,m on Landsat (day; ECOSTRESS 490$\rightarrow$70\,m at night),
+with 100\,m (70\,m) guidance. It is then applied with the same 10$\times$ (7$\times$) ratio from 100\,m (70\,m) to 10\,m with 10\,m guidance.
+
+\textbf{Architectures.} The guided ResNet (1.23\,M parameters) predicts a residual over the bicubic input. A SwinIR-light variant
+uses windowed attention.
+
+\textbf{Loss.} The loss is
+\begin{equation}
+\mathcal{L}=\|\hat T-T\|_1+0.2\,(1-\mathrm{SSIM})+0.5\,\|\mathcal{B}(\hat T)-T_c\|_1,
+\end{equation}
+where $\mathcal{B}$ is block averaging to the coarse grid and $T_c$ the coarse LST. At inference, five iterations of back-projection
+make $\mathcal{B}(\hat T)=T_c$ exact, so the 10\,m map conserves the observed coarse signal.
+
+\textbf{Evaluation.} Spatial hold-out uses 8$\times$8\,km blocks (above the 4\,km variogram range); temporal hold-out uses withheld
+years. We report RMSE, SSIM and gradient correlation with bootstrap CIs and Wilcoxon tests.
+
+\subsection{Attribution, vulnerability and optimisation}
+\textbf{Attribution.} XGBoost models are fitted to \emph{observed} LST at 100\,m, never to the super-resolved maps, which would be
+circular. Validation uses spatial-block cross-validation. They are explained with TreeSHAP \citep{lundberg2020}, segmented-regression
+thresholds and GeoShapley \citep{li2024geoshapley}. MGWR \citep{fotheringham2017} is fitted on wards and a 1\,km grid, and its
+local effects are correlated with local SHAP.
+
+\textbf{Vulnerability.} A ward heat-vulnerability index (HVI) combines night and day exposure, dasymetric population and
+sensitivity, and adaptive capacity. Weights are AHP, equal or PCA, with Monte-Carlo uncertainty.
+
+\textbf{Optimisation.} Interventions are trees (+10--30\,\% canopy), cool roofs (albedo 0.60) and lake restoration. Each becomes
+feature changes, including spill-over to neighbours, and the XGBoost models predict the change in LST. A multiple-choice-knapsack
+ILP (HiGHS) maximises population$\times$HVI-weighted cooling (0.6 night, 0.4 day) under a budget, with at least 40\,\% of spend in
+the most vulnerable fifth of wards. NSGA-II \citep{deb2002} explores the day--night trade-off. As a natural experiment, a model
+trained on 2023--25 features predicts the LST change caused by real land changes since 2016/17.
+
+\section{Results}
+\subsection{LST validation and the day--night flip}
+Our retrieval agrees with the USGS ST product to +0.12\,K bias and 0.94\,K RMSE (116 scenes). This is better than the mono-window
+(2.73\,K) and split-window (2.35\,K) methods.
+
+\textbf{Lake check.} Over lake interiors, water LST is a median 0.6\,K above ERA5 2\,m air temperature.
+
+\textbf{Same-day MODIS.} Landsat reads 3.7\,K warmer than same-day MODIS ($r=0.71$). The USGS product shows the same offset, so
+it is an inter-sensor difference, not a retrieval error.
+
+\textbf{The flip.} MODIS shows the pre-monsoon city 1.2--1.4\,K cooler than the rural ring by day but 2.3--2.4\,K warmer at
+night. The night SUHI intensity grows by +0.46\,K per decade (Mann--Kendall $p<0.001$). At 10\,m, built-up pixels are $-$0.89\,K
+by day and +1.20\,K at night relative to matched rural pixels.
+
+\subsection{Super-resolution}
+Table~\ref{tab:sr} and Fig.~\ref{fig:lst} summarise the results. Both guided networks halve the bicubic error by day
+($p\approx5\times10^{-14}$, paired Wilcoxon), with the same gain on held-out years (0.83 vs 1.65\,K). The ablations show:
+\begin{itemize}
+\item removing 3-D features raises RMSE to 0.91\,K;
+\item the consistency loss changes training error little but makes energy conservation exact;
+\item three seeds span 0.87--0.89\,K.
+\end{itemize}
+Night LST is smooth, and the gain over bicubic is small (0.57 vs 0.59\,K). A day model applied to ECOSTRESS morning scenes is
+worse than bicubic, which shows that super-resolution models do not transfer across sensors or times of day.
+
+\begin{table}[t]
+\centering\small\caption{10\,m LST super-resolution, spatial hold-out (75 day / 24 night scenes).}\label{tab:sr}
+\setlength{\tabcolsep}{4pt}\begin{tabular}{llS[table-format=1.2]S[table-format=1.2]S[table-format=1.2]}
+\toprule
+ & Method & {RMSE (K)} & {$R^2$} & {SSIM}\\\midrule
+Day & SwinIR (ours) & \bfseries 0.86 & \bfseries 0.87 & \bfseries 0.85\\
+ & ResNet ens. (ours) & 0.86 & 0.87 & 0.84\\
+ & \quad without 3-D features & 0.91 & 0.86 & 0.82\\
+ & Random forest & 1.36 & 0.70 & 0.74\\
+ & TsHARP & 1.40 & 0.67 & 0.64\\
+ & ATPRK & 1.65 & 0.51 & 0.66\\
+ & Bicubic & 1.69 & 0.52 & 0.28\\
+ & DisTrad & 1.88 & 0.36 & 0.51\\\midrule
+Night & ResNet (ours) & \bfseries 0.57 & \bfseries 0.85 & \bfseries 0.49\\
+ & Bicubic & 0.59 & 0.85 & 0.46\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.86\linewidth]{fig04_lst10_day_night}
+\caption{Super-resolved 10\,m LST, pre-monsoon 2023--2025: day (Landsat, $\sim$10:40 IST) and night (ECOSTRESS). Black line: GBA boundary.}\label{fig:lst}
+\end{figure*}
+
+\subsection{Drivers}
+Under spatial-block cross-validation (Fig.~\ref{fig:shap}) XGBoost explains 82\,\% of day LST (80\,\% without 3-D features). The main drivers differ
+between day and night:
+\begin{itemize}
+\item \textbf{Day:} built-up indices, canopy within 300\,m, and NDVI. Cooling sets in above NDVI $\approx$0.20, and the effect of
+imperviousness changes slope at 0.66.
+\item \textbf{Night:} building plan fraction, elevation and albedo, consistent with stored heat and cold-air drainage.
+\end{itemize}
+MGWR raises ward $R^2$ from 0.78 to 0.91 (day) and from 0.56 to 0.90 (night). Local SHAP and MGWR effects agree: Spearman 0.93
+for sky-view factor and 0.90 for NDVI by day, and 0.96 for imperviousness at night. Night LST is strongly clustered (Moran's
+$I$ 0.74--0.90 across zonings), with a Gi* hot spot over the dense western wards, where the HVI is also highest. The HVI is robust
+to weighting (Spearman 0.96).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig09_shap}
+\caption{Global SHAP importance of drivers of observed day and night LST.}\label{fig:shap}
+\end{figure}
+
+\subsection{Optimised mitigation}
+\textbf{The plan.} With \textrm{INR}\,50 crore, the equity-constrained ILP selects 2,519 sites, mostly tree planting plus cool
+roofs, with 39\,\% of spend in the most vulnerable wards.
+
+\textbf{Comparison.} It delivers 7.8$\times$ the vulnerability-weighted cooling of a random plan and 8.8$\times$ a hottest-first
+plan. Greedy benefit/cost falls 2.3\,\% short, and the equity constraint costs only 0.25\,\% of total benefit.
+A web application lets planners re-run the models for any single ward and intervention mix.
+
+\textbf{Cooling.} Local daytime cooling reaches 4.1\,K, but city-mean changes stay small. NSGA-II shows that trees mainly cool
+by day while cool roofs add night cooling.
+
+\textbf{Validation.} In the natural experiment (Fig.~\ref{fig:opt}), predicted and observed LST changes of 13,171 changed cells correlate at $r=0.73$
+(72\,\% sign agreement, slope 0.80). Lakes cool their surroundings by 4.6\,K up to $\sim$400\,m by day; parks by 0.6\,K.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.66\linewidth]{fig13_optimisation}\hfill
+\includegraphics[width=0.3\linewidth]{fig15_natural_experiment}
+\caption{Left: (a) strategies at equal cost (INR 50 crore), (b) benefit vs budget, (c) NSGA-II day--night Pareto front.
+Right: natural experiment, model-predicted vs observed LST change for cells whose land cover changed 2016/17$\rightarrow$2023/25.}\label{fig:opt}
+\end{figure*}
+
+\section{Discussion and conclusion}
+Physics-constrained guided super-resolution gives 10\,m LST that is twice as accurate as interpolation, conserves the observed
+signal, and benefits from 3-D form. Separate day and night models are needed. Combined with triangulated attribution and
+equity-aware optimisation, the maps support concrete targets: canopy beyond NDVI 0.2, imperviousness below 0.66, and night-focused
+cool roofs in dense western wards.
+
+\textbf{Limitations.} 10\,m LST is a constrained estimate, not an observation. There was no in-situ campaign, so validation is
+cross-sensor and physical. Counterfactual cooling is model-based. The natural experiment supports its pattern, but the mean
+predicted change ($-0.80$\,K) exceeds the observed one ($-0.16$\,K), so magnitudes may be overstated.
+
+\textbf{Availability.} Code, the 10\,m maps and the benchmark dataset will be released openly with the final paper.
+
+\textbf{AI use.} A generative AI assistant (Anthropic Claude) helped write code and edit the text. The authors checked all
+code, results and text and take full responsibility for them.
+
+\footnotesize
+\bibliographystyle{IEEEtranN}
+\bibliography{refs}
+
+\end{document}

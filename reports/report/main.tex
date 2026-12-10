@@ -1,0 +1,334 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx,booktabs,amsmath,amssymb,siunitx,xcolor,hyperref,caption,subcaption,enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{fontspec}
+\hypersetup{colorlinks,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}
+\graphicspath{{../figures/}{../../outputs/maps/}}
+\setlist{itemsep=1pt,topsep=3pt}
+\captionsetup{font=small,labelfont=bf}
+\newcommand{\degC}{\,\textdegree C}
+\newfontfamily\rupeefont{DejaVu Sans}
+\newcommand{\rupee}{{\rupeefont ₹}}
+
+\title{\textbf{ThermOS AI: explainable GeoAI for 10\,m day--night urban heat mapping, driver attribution and
+optimal cooling-intervention planning in Bengaluru}\\[4pt]\large DAS 703 Geographic Information Systems --- Project Report}
+\author{Manne Rohith Sai (BT2024144) \and Sunnapu Suhith Reddy (BT2024066) \and Attuluri Aakash (BT2024208)
+\and Chandala Tharun Sai Pranav (BT2024168)\\[2pt]\small International Institute of Information Technology Bangalore}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Bengaluru's surface heat behaves unexpectedly. Twenty-three years of MODIS observations show that in the pre-monsoon season
+the city is about \SI{1.3}{K} \emph{cooler} than its dry rural surroundings by day, but \SI{2.3}{K} \emph{warmer} at night, and the
+night-time heat island is growing by \SI{0.46}{K} per decade. Planning cooling interventions needs heat maps at the scale of streets
+and buildings, for day and night, together with an explanation of what drives them and who is exposed. ThermOS AI is an open,
+reproducible GIS pipeline that delivers this from free satellite data.
+\begin{enumerate}[label=(\roman*)]
+\item It retrieves Landsat land-surface temperature (LST) with a single-channel radiative-transfer method: RMSE \SI{0.94}{K} against the
+USGS product, about \SI{0.6}{K} from air temperature over lakes, and better than mono- and split-window.
+\item A guided deep super-resolution network, trained with Wald's protocol and a physics-consistency constraint, produces
+\SI{10}{m} LST by day (RMSE \SI{0.86}{K} vs \SI{1.69}{K} for bicubic and \SI{1.36}{K} for the best classical method) and by night from ECOSTRESS.
+\item It maps land cover with five classifiers (validated on an independent 545-point sample) and Local Climate Zones with a foundation-model CNN (OA 0.90).
+\item It derives 3-D form (sky-view factor, shadows, irradiance) in GRASS GIS.
+\item It explains LST with spatial statistics, MGWR (ward R$^2$ 0.90--0.91) and XGBoost--SHAP, which reveals thresholds such as NDVI $\approx$0.20 and imperviousness $\approx$0.66.
+\item It builds a heat-vulnerability index that is robust to weighting.
+\item It chooses trees, cool roofs and lake restorations by integer programming under budget and equity constraints. A
+\rupee50~crore plan, restricted to physically feasible 10~m sites, yields 7.8$\times$ the vulnerability-weighted cooling of a random plan of equal cost, and a natural experiment
+confirms the model's counterfactuals ($r=0.73$).
+\end{enumerate}
+Everything is delivered as an interactive web application with a per-ward ``what-if'' simulator, an API, QGIS map layouts with a 369-ward atlas, and a benchmark dataset.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section{Introduction}
+Urban heat is a public-health, energy and equity problem that is growing quickly in Indian cities. Bengaluru is a revealing case.
+It sits at about \SI{900}{m} on the Deccan plateau, and its built-up area grew several-fold after 1990 while its tree cover and
+lakes declined sharply \citep{ramachandra2009}. Unlike temperate cities, its rural surroundings are hotter than the city by day in
+the dry season, because bare farmland and rock heat up faster than irrigated, tree-lined neighbourhoods. A daytime \emph{surface
+cool island} has been reported for several Indian cities \citep{shastri2017}. The heat stress that matters most for health,
+however, comes at night, when buildings and paving release stored heat.
+
+Planning needs three things that existing studies of Bengaluru rarely deliver together \citep{kanga2022,xu2025}:
+\begin{enumerate}[label=(\alph*)]
+\item maps fine enough to see a street, a park edge or a roof (about \SI{10}{m}), for \emph{both} day and night;
+\item an explanation of \emph{why} each place is hot that a planner can act on, including the 3-D form of buildings and trees;
+\item a way to decide \emph{where} limited money should go, weighting people who are most vulnerable.
+\end{enumerate}
+Thermal sensors cannot give (a) directly. Landsat's thermal band is \SI{100}{m}, ECOSTRESS is \SI{70}{m} and MODIS \SI{1}{km}.
+
+This project addresses all three. Its five objectives follow the proposal:
+\begin{itemize}
+\item \textbf{O1}: map land use / land cover and Local Climate Zones.
+\item \textbf{O2}: retrieve LST, quantify the surface urban heat island (SUHI), and super-resolve LST to \SI{10}{m} by day and by night.
+\item \textbf{O3}: attribute LST to 2-D and 3-D drivers with explainable machine learning and spatial statistics.
+\item \textbf{O4}: build a heat-vulnerability index (HVI).
+\item \textbf{O5}: simulate and optimise cooling interventions.
+\end{itemize}
+The contributions are:
+\begin{enumerate}[label=(\arabic*)]
+\item a physics-constrained guided super-resolution model for \SI{10}{m} LST, validated with Wald's protocol on spatial \emph{and}
+temporal hold-outs against six baselines;
+\item a GIS-native explanation stack combining GRASS 3-D morphology, LISA/Gi*, MGWR and SHAP, with the two attribution
+families cross-checked against each other;
+\item a budget- and equity-constrained optimiser for intervention siting, checked against a natural experiment;
+\item a reproducible pipeline, a web application with a per-ward intervention simulator, and a benchmark dataset.
+\end{enumerate}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.82\linewidth]{fig00_pipeline}
+\caption{The ThermOS AI pipeline. Every box is a script in the repository; one restartable runner executes all 49 steps.}\label{fig:pipeline}
+\end{figure}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.62\linewidth]{fig01_study_area}
+\caption{Study area: the 369 wards and five corporations of the Greater Bengaluru Authority, terrain (Copernicus GLO-30), and the
+2--12~km rural reference ring.}\label{fig:study}
+\end{figure}
+
+%=====================================================================
+\input{methods}
+
+%=====================================================================
+\section{Results}
+
+\subsection{A day--night flip, and a growing night heat island}
+MODIS 2003--2025 confirms the daytime surface cool island in every season except the monsoon (Fig.~\ref{fig:modis}). In the
+pre-monsoon season the city is \SI{1.2}{}--\SI{1.4}{K} cooler than the rural ring at 10:30 and 13:30, but \SI{2.3}{}--\SI{2.4}{K}
+warmer at 22:30 and 01:30. The night SUHI intensity is increasing by \SI{+0.46}{K} per decade (Aqua, Mann--Kendall $p<0.001$).
+At \SI{10}{m}, built-up pixels ($\ge$50\,\%) are \SI{0.89}{K} cooler than matched rural pixels by day and \SI{1.20}{K} warmer at night.
+The LCZ-based definition gives $-0.43$ and $+1.06$~K. The definition therefore changes the number, but not its sign.
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.95\linewidth]{fig02_modis_suhi}
+\caption{(a) Seasonal SUHI intensity from MODIS Terra/Aqua, 2019--2025. (b) Pre-monsoon SUHII trends, 2003--2025, with Sen's slopes.}\label{fig:modis}
+\end{figure}
+
+\subsection{LST retrieval and validation}
+Table~\ref{tab:lstval} summarises the validation. Our single-channel method agrees with the USGS ST product to \SI{+0.12}{K} bias and
+\SI{0.94}{K} RMSE across 116 scenes. The mono-window (RMSE \SI{2.73}{K}) and split-window (\SI{2.35}{K}) methods are worse.
+Over the interiors of permanent lakes, where emissivity is known, retrieved water temperature is a median \SI{0.6}{K} above
+ERA5 2~m air temperature, and our retrieval and USGS differ by only \SI{0.01}{K}.
+
+Landsat reads warmer than same-day MODIS Terra (median \SI{+3.7}{K}, spatial $r=0.71$). The USGS product shows the same offset
+(\SI{+4.2}{K}), so this reflects the known MODIS--Landsat difference over cities (emissivity, view angle, footprint), not our
+retrieval. No Landsat--ECOSTRESS pair is closer than 2.3~h. For the three pairs within 5~h the spatial patterns agree
+($r=0.67$, anomaly RMSE \SI{1.8}{K}).
+
+\begin{table}[t]\centering\small
+\caption{LST validation without field instruments.}\label{tab:lstval}
+\resizebox{\linewidth}{!}{\begin{tabular}{lrrl}\toprule
+Comparison & $n$ & Bias / RMSE (K) & Note\\\midrule
+Single-channel RTE (ours) vs USGS ST & 116 scenes & +0.12 / 0.94 & used downstream\\
+Mono-window vs USGS ST & 116 & $-$2.55 / 2.73 & ERA5 $T_0$\\
+Split-window vs USGS ST & 18 & $-$1.52 / 2.35 & GEE B10/B11, ERA5 water vapour\\
+Lake interiors: ours $-$ ERA5 $T_{2m}$ & 116 & +0.59 (median) & known emissivity\\
+Lake interiors: ours $-$ USGS & 116 & $-$0.01 (median) & \\
+Same-day MODIS Terra & 119 pairs & +3.67 / 3.98, $r$=0.71 & USGS shows +4.24\\
+ECOSTRESS, 2--5 h apart & 3 pairs & anomaly RMSE 1.81, $r$=0.67 & pattern only\\
+\bottomrule\end{tabular}}\end{table}
+
+\subsection{10 m day and night LST}
+The guided networks clearly outperform every baseline by day (Table~\ref{tab:sr}, Fig.~\ref{fig:sr}). SwinIR and the ResNet
+ensemble reach RMSE \SI{0.86}{K} and $R^2$ 0.87 on held-out blocks, against \SI{1.69}{K} and 0.52 for bicubic interpolation; every guided
+variant improves on bicubic in paired per-scene tests (Wilcoxon, $p\approx5\times10^{-14}$). Results on held-out \emph{years} are the same (\SI{0.83}{} vs \SI{1.65}{K}),
+so the model is not tied to particular scenes. Removing the 3-D features worsens RMSE to \SI{0.91}{K}, so building and tree
+height carry information that 2-D indices miss. At night the gain over bicubic is small (\SI{0.57}{} vs \SI{0.59}{K}), as expected
+for a smooth field. A negative result is also instructive: the day model applied to ECOSTRESS morning scenes does worse than
+bicubic, so separate day and night models are needed. Figure~\ref{fig:lst10} shows the resulting maps. Lakes and the
+tree-lined core are cool by day; at night the dense western and central wards are warmest.
+
+\begin{table}[t]\centering\small
+\caption{Super-resolution benchmark on spatial hold-out blocks (mean over scenes; 95\,\% bootstrap CI half-width in brackets).}\label{tab:sr}
+\begin{tabular}{llrrrr}\toprule
+ & Method & RMSE (K) & $R^2$ & SSIM & Gradient corr.\\\midrule
+Day & Guided SwinIR (ours) & \textbf{0.86} (0.04) & \textbf{0.87} & \textbf{0.85} & \textbf{0.82}\\
+ & Guided ResNet ensemble (ours) & 0.86 (0.04) & 0.87 & 0.84 & 0.82\\
+ & Guided ResNet, no 3-D & 0.91 (0.04) & 0.86 & 0.82 & 0.80\\
+ & Random forest & 1.36 (0.08) & 0.70 & 0.74 & 0.69\\
+ & TsHARP & 1.40 (0.06) & 0.67 & 0.64 & 0.58\\
+ & ATPRK & 1.65 (0.24) & 0.51 & 0.66 & 0.63\\
+ & Bicubic & 1.69 (0.05) & 0.52 & 0.28 & 0.25\\
+ & DisTrad & 1.88 (0.12) & 0.36 & 0.51 & 0.49\\\midrule
+Night & Guided ResNet (ours) & \textbf{0.57} (0.12) & \textbf{0.85} & \textbf{0.49} & \textbf{0.63}\\
+ & Bicubic & 0.59 (0.13) & 0.85 & 0.46 & 0.61\\
+ & TsHARP & 0.79 (0.17) & 0.73 & 0.37 & 0.40\\
+\bottomrule\end{tabular}\end{table}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{fig05_sr_benchmark}
+\includegraphics[width=\linewidth]{fig06_sr_examples}
+\caption{Top: RMSE on spatial hold-out blocks (ours in red). Bottom: one hold-out block, 1~km input $\rightarrow$ 100~m, compared with the Landsat truth.}\label{fig:sr}
+\end{figure}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{fig04_lst10_day_night}
+\caption{10~m LST for pre-monsoon 2023--2025: day (Landsat, about 10:40 IST) and night (ECOSTRESS, 21:00--03:00 IST).}\label{fig:lst10}
+\end{figure}
+
+\subsection{Land cover and Local Climate Zones}
+On consensus test labels from held-out 2~km blocks, SVM (OA 96.2\,\%), the Hybrid Bayesian Classifier (96.0\,\%) and Gaussian MLC
+(95.8\,\%) beat the U-Net (89.0\,\%) and RF (87.4\,\%). These labels come from agreement between reference maps, so the numbers are
+optimistic. On the independent 545-point VHR sample the best map (SVM) reaches OA 70.6\,\% ($\kappa$ 0.62), and 81.4\,\% on the 370
+unambiguous points. The main error is ``low vegetation'' mapped where the imagery shows trees or scrub. We report this openly. It
+does not affect the driver and planning analyses, which use the Meta canopy-height layer rather than the LULC tree class.
+Agreement with WorldCover, Esri and Bhuvan is 70, 67 and 44\,\%. For LCZs, the CNN initialised from the SSL4EO foundation model
+performs best (OA 0.90, OA$_{BU}$ 0.99, $\kappa$ 0.86). Adding Sentinel-1 radar features raises RF accuracy from 0.88 to 0.93.
+LST differs strongly between LCZs (Kruskal--Wallis $p\approx0$, Fig.~\ref{fig:lcz}): water is \SI{8.6}{K} and dense trees
+\SI{4.1}{K} cooler than LCZ~D (low plants) by day, while compact low-rise is \SI{1.45}{K} warmer at night.
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.8\linewidth]{fig16_lulc_lcz}
+\includegraphics[width=0.8\linewidth]{fig07_lst_by_lcz}
+\caption{Top: 10~m LULC and 100~m LCZ maps. Bottom: LST difference from LCZ~D (low plants) by day and night.}\label{fig:lcz}
+\end{figure}
+
+\subsection{Spatial structure}
+Heat is strongly clustered (Fig.~\ref{fig:hot}). Night LST has Moran's $I$ = 0.74 (wards), 0.83 (500~m grid) and 0.90 (H3
+hexagons), against 0.39, 0.51 and 0.63 by day (all $p=0.001$). The larger values at finer zonings illustrate the MAUP. Gi* (FDR
+5\,\%) finds a contiguous night hot spot over the western and central wards and a cold spot over the eastern lake belt. Bivariate
+LISA links night heat to building volume ($I=0.31$) and daytime coolness to canopy ($I=-0.30$). The empirical variogram's
+practical range is \SI{4}{km}, which we used as the block size for spatial cross-validation.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{fig08_hotspots}
+\caption{LISA clusters for day and night LST, and Getis--Ord Gi* hot and cold spots of night LST (FDR 5\,\%).}\label{fig:hot}
+\end{figure}
+
+\subsection{What drives heat}
+Under spatial-block cross-validation, XGBoost explains 82\,\% of daytime LST variance (OLS 75\,\%); without 3-D features it explains
+80\,\%. By day the dominant drivers are built-up indices (NDBI, imperviousness), canopy cover within 300~m, and NDVI (Fig.~\ref{fig:shap}).
+At night they are building plan fraction, elevation and albedo, which is consistent with heat stored in buildings and with cold air
+draining into lower ground. The SHAP curves show clear thresholds (Fig.~\ref{fig:thr}):
+\begin{itemize}
+\item cooling sets in above NDVI $\approx$0.20;
+\item the warming effect of imperviousness changes slope at 0.66;
+\item sky-view factor has a breakpoint at 0.87.
+\end{itemize}
+These thresholds give planners concrete targets. MGWR raises ward-level $R^2$ from 0.78 to 0.91 by day and from 0.56 to 0.90 at night, so
+the effects vary across the city (Fig.~\ref{fig:mgwr}). The two attribution families agree. The correlation between local SHAP
+values and MGWR partial effects is 0.93 for SVF and 0.90 for NDVI by day, and 0.96 for imperviousness at night. GeoShapley
+attributes a substantial intrinsic location effect (\SI{0.28}{K} by day, the largest single term at night), which points to
+processes such as topography and cold-air drainage that the features do not fully capture.
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.9\linewidth]{fig09_shap}
+\caption{Global SHAP importance of drivers of observed day (Landsat) and night (ECOSTRESS) LST.}\label{fig:shap}
+\end{figure}
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{fig10_thresholds}
+\caption{SHAP dependence and segmented-regression breakpoints (red, with 95\,\% CI).}\label{fig:thr}
+\end{figure}
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{fig11_mgwr}
+\caption{MGWR local coefficients (non-significant cells in grey) on the 1~km grid.}\label{fig:mgwr}
+\end{figure}
+
+\subsection{Heat vulnerability}
+The AHP weights (consistency ratio 0.004) emphasise night exposure and population sensitivity. The ranking is robust: Spearman
+correlation 0.96 with equal and with PCA weights, and narrow rank intervals over 1000 Dirichlet weightings for the most vulnerable
+wards (Fig.~\ref{fig:hvi}). The most vulnerable wards are dense, low-canopy neighbourhoods with warm nights, mostly in the West
+corporation: Nele Maheshwaramma Temple Ward, Rajeshwarinagar, Sangolli Rayanna, Dayanand Nagara and Bandi Reddy Circle.
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.9\linewidth]{fig12_hvi}
+\caption{Ward heat-vulnerability index (AHP) and rank uncertainty for the 25 most vulnerable wards.}\label{fig:hvi}
+\end{figure}
+
+\subsection{Where to cool: optimised plans}
+Optimisation matters as much as the budget (Fig.~\ref{fig:opt}). At \rupee50~crore the equity-constrained ILP selects 2,519
+sites (39\,\% of spend in the most vulnerable fifth of wards), mostly tree planting, with cool roofs where trees cannot go. Its
+vulnerability-weighted cooling is:
+\begin{itemize}
+\item 7.8$\times$ that of a random plan of equal cost;
+\item 8.8$\times$ that of a ``hottest-first'' plan;
+\item 1.4$\times$ that of a uniform per-ward split.
+\end{itemize}
+Greedy benefit/cost comes within 2.3\,\%. The equity constraint costs only 0.25\,\% of total benefit. Returns diminish with budget,
+and NSGA-II exposes a day--night trade-off: trees mostly cool by day, while cool roofs add night cooling. Local cooling reaches
+\SI{4.1}{K} by day where trees are planted, but city-wide mean changes are small (\SI{-0.05}{K}), which is an honest measure of what
+\rupee50~crore can do. Counterfactuals almost always stay within the model's area of applicability (0.8\,\% of changed cells are
+outside it).
+
+The natural experiment supports the model (Fig.~\ref{fig:nat}). For cells whose land cover actually changed between 2017 and 2024,
+predicted and observed LST changes correlate at $r=0.73$, with 72\,\% sign agreement and a slope of 0.80. The pattern is right,
+but the level is not: the mean predicted change is \SI{-0.80}{K} against \SI{-0.16}{K} observed, so absolute cooling may be
+overstated.
+
+\paragraph{One ward at a time.} The web application's ward simulator applies the same models to a single ward. For the most
+vulnerable ward, Nele Maheshwaramma Temple (North; HVI rank 1), only 0.69~ha of open vegetated ground is feasible for planting
+(184 trees), so space, not money, limits trees there. The best \rupee50~lakh mix is 125 trees plus about
+\SI{15000}{m^2} of cool roof. It cools the ward mean by \SI{0.06}{K} by day and \SI{0.13}{K} at night, with up to \SI{0.66}{K}
+locally at night; about 3,100 residents live in cells cooled by at least \SI{0.1}{K}, and the neighbouring ward also cools slightly.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{fig13_optimisation}
+\caption{(a) Strategies at equal cost; (b) benefit vs budget; (c) NSGA-II day--night Pareto front (colour = cost).}\label{fig:opt}
+\end{figure}
+\begin{figure}[t]\centering
+\begin{subfigure}{0.48\linewidth}\includegraphics[width=\linewidth]{fig14_plan_map}\end{subfigure}\hfill
+\begin{subfigure}{0.42\linewidth}\includegraphics[width=\linewidth]{fig15_natural_experiment}\end{subfigure}
+\caption{Left: the optimised \rupee50~crore plan and predicted night $\Delta$LST. Right: natural experiment, model-predicted vs observed LST change 2016/17$\rightarrow$2023/25.}\label{fig:nat}
+\end{figure}
+
+\subsection{Extensions}
+\begin{itemize}
+\item \textbf{Park and lake cooling (E12):} lakes cool their surroundings by \SI{4.6}{K} by day, reaching about \SI{400}{m}; parks by
+\SI{0.6}{K}, reaching about \SI{300}{m}. Night effects are small. Larger parks cool more.
+\item \textbf{Cool walking routes (E11):} heat-aware routes from metro stations are 4\,\% longer and \SI{0.8}{K} cooler on average (up to \SI{4.3}{K}).
+\item \textbf{Air temperature (E13):} LST and ERA5 2~m air temperature are related ($r=0.85$), but LST is \SI{10}{K} higher at the Landsat overpass. This is a reminder not to read LST as air temperature.
+\item \textbf{Cooling energy (E14):} the plan's \SI{17}{ha} of cool roofs would avoid an indicative \SI{5.4}{GWh} of air-conditioning electricity per year.
+\item \textbf{Long-term change (E4):} in every dry season since 2000, Landsat 5/7/8/9 show the city 2--4~K cooler than its rural ring by day.
+\item \textbf{Delivery (E16, E17):} the benchmark dataset is packaged for release, the web application answers natural-language questions (``Ask ThermOS''), a 3-D city view is provided, and a field kit is ready for a future in-situ campaign (E1).
+\end{itemize}
+
+%=====================================================================
+\section{Discussion}
+\paragraph{What the maps mean for Bengaluru.} The day--night flip changes the policy question. ``The city is hotter than the
+countryside'' is true only at night, and night heat is what affects sleep and health. The night drivers (building mass, low albedo,
+low elevation) differ from the day drivers (impervious cover, missing trees). Effective plans therefore combine trees (strong by
+day, with a local reach of a few hundred metres) and cool roofs (which add night cooling), and target the dense western wards
+where night heat and vulnerability coincide. The NDVI $\approx$0.20 and imperviousness $\approx$0.66 thresholds turn this into
+targets a ward can measure.
+
+\paragraph{What the GeoAI adds.} Super-resolution halves the error of interpolation and beats classical sharpening. It conserves
+the coarse-scale signal by construction, and its uncertainty is mapped. 3-D form helps both super-resolution and attribution.
+Explanations are triangulated: SHAP and MGWR agree on the main drivers, and a natural experiment checks the counterfactuals. This
+is stronger evidence than any single model offers.
+
+\paragraph{Limitations.}
+\begin{enumerate}[label=(\roman*)]
+\item There was no field campaign. LST validation relies on the USGS product, cross-sensor comparisons and lake surfaces, and the
+independent LULC labels were interpreted by an AI model from imagery (disclosed; the labelling page and field kit allow human
+checking).
+\item 10~m LST is a constrained statistical estimate, not an observation. The model does not transfer between sensors or times of day.
+\item Landsat sees only about 10:40 IST, and ECOSTRESS night overpasses are irregular.
+\item Intervention effects are model-based. The natural experiment supports their pattern but does not prove causality, and
+it suggests that the models overstate the size of the cooling (mean predicted \SI{-0.80}{K} vs observed \SI{-0.16}{K}).
+\item Population and vulnerability proxies are coarse, and ward boundaries mix delimitations.
+\item The land-cover map confuses low vegetation with trees and scrub (independent OA about 71\,\%).
+\end{enumerate}
+
+\section{Conclusion}
+ThermOS AI shows that free satellite data, combined with careful GIS and explainable GeoAI, can produce 10~m day and night heat
+maps for Bengaluru, explain them, and turn them into budget-optimal, equity-aware cooling plans that a city can act on. The
+pipeline is reproducible from open data, and the web application lets any ward test its own interventions.
+
+\paragraph{Reproducibility.} Code, configuration and the pipeline runner are in the project folder
+(see \texttt{README.md}); a public repository and archived release will accompany publication. All
+inputs are open data (licences in the README). The benchmark dataset is in
+\texttt{outputs/\allowbreak release/}.
+
+\paragraph{Use of AI.} A generative AI assistant (Anthropic Claude) helped write the code, run the analysis and edit this report,
+and it photo-interpreted the independent LULC validation labels (Section~\ref{sec:methods}). The team checked all code, results
+and text and takes full responsibility for them.
+
+\small
+\bibliographystyle{abbrvnat}
+\bibliography{refs}
+\end{document}

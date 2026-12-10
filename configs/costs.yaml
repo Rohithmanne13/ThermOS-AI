@@ -1,0 +1,20 @@
+# Indicative unit costs (₹). Ranges drive the ±50 % sensitivity analysis. Verify against current quotes / DPRs
+# before quoting absolute rupee figures; the optimisation conclusions are reported as relative comparisons.
+trees:
+  cost_per_tree: 4000          # tall sapling + tree guard + planting + 3 years watering/maintenance (range 2,500–8,000)
+  canopy_m2_per_tree: 30       # mature crown ≈ 6 m diameter
+  cost_per_m2_canopy: 133      # = cost_per_tree / canopy_m2_per_tree
+  range: [80, 270]
+cool_roofs:
+  cost_per_m2: 300             # Telangana Cool Roof Policy 2023–28 government figure (≈ ₹28/ft²); market ₹20–50/ft²
+  range: [200, 540]
+  albedo_new: 0.60             # white reflective coating (aged ≈ 0.5)
+  eligible_share_of_roof: 0.8  # flat RCC roofs typical of Bengaluru
+lakes:
+  cost_per_ha: 5000000         # ₹50 lakh per restored hectare (desilting, bunding, inlet treatment) — indicative
+  range: [2000000, 15000000]
+  riparian_belt_m: 30
+budgets_crore: [10, 25, 50, 100, 250]
+default_budget_crore: 50
+equity_share_top_quintile: 0.4  # ≥ 40 % of spend in the most heat-vulnerable fifth of wards
+night_weight: 0.6               # weight of night cooling vs day in the benefit (night heat drives health risk)

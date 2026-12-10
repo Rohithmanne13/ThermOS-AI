@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+title: "ThermOS AI: Explainable GeoAI for High-Resolution Urban Heat Mapping, Driver Attribution and Optimal Cooling-Intervention Planning in Bengaluru"
+message: "If you use this software or its data products, please cite it."
+type: software
+authors:
+  - family-names: "Manne"
+    given-names: "Rohith Sai"
+  - family-names: "Sunnapu"
+    given-names: "Suhith Reddy"
+  - family-names: "Attuluri"
+    given-names: "Aakash"
+  - family-names: "Chandala"
+    given-names: "Tharun Sai Pranav"
+version: "1.0.0"
+date-released: "2026-12-01"
+license: MIT
+keywords: [urban heat island, land surface temperature, thermal downscaling, local climate zones, explainable AI, SHAP, MGWR, heat vulnerability, Bengaluru]

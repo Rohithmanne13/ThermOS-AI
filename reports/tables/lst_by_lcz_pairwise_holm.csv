@@ -1,0 +1,57 @@
+daynight,lcz_a,lcz_b,p_raw,p_holm,significant
+day,2 Compact mid-rise,3 Compact low-rise,0.0,0.0,True
+day,2 Compact mid-rise,6 Open low-rise,0.8902345,1.0,False
+day,2 Compact mid-rise,A Dense trees,0.0,0.0,True
+day,2 Compact mid-rise,"C Bush, scrub",0.59920645,1.0,False
+day,2 Compact mid-rise,D Low plants,4.6313987e-26,2.3156993383835335e-25,True
+day,2 Compact mid-rise,E Bare rock or paved,2.96562e-40,2.0759367943924284e-39,True
+day,2 Compact mid-rise,G Water,0.0,0.0,True
+day,3 Compact low-rise,6 Open low-rise,0.0,0.0,True
+day,3 Compact low-rise,A Dense trees,0.0,0.0,True
+day,3 Compact low-rise,"C Bush, scrub",0.0,0.0,True
+day,3 Compact low-rise,D Low plants,0.0,0.0,True
+day,3 Compact low-rise,E Bare rock or paved,0.0,0.0,True
+day,3 Compact low-rise,G Water,0.0,0.0,True
+day,6 Open low-rise,A Dense trees,0.0,0.0,True
+day,6 Open low-rise,"C Bush, scrub",0.10258111,0.41032445430755615,False
+day,6 Open low-rise,D Low plants,0.0,0.0,True
+day,6 Open low-rise,E Bare rock or paved,0.0,0.0,True
+day,6 Open low-rise,G Water,0.0,0.0,True
+day,A Dense trees,"C Bush, scrub",0.0,0.0,True
+day,A Dense trees,D Low plants,0.0,0.0,True
+day,A Dense trees,E Bare rock or paved,0.0,0.0,True
+day,A Dense trees,G Water,0.0,0.0,True
+day,"C Bush, scrub",D Low plants,1.8627832e-28,1.1176698931342649e-27,True
+day,"C Bush, scrub",E Bare rock or paved,2.2e-44,1.793662034335766e-43,True
+day,"C Bush, scrub",G Water,0.0,0.0,True
+day,D Low plants,E Bare rock or paved,0.22342928,0.6702878326177597,False
+day,D Low plants,G Water,0.0,0.0,True
+day,E Bare rock or paved,G Water,0.0,0.0,True
+night,2 Compact mid-rise,3 Compact low-rise,0.0,0.0,True
+night,2 Compact mid-rise,6 Open low-rise,0.9142374,1.0,False
+night,2 Compact mid-rise,A Dense trees,0.0,0.0,True
+night,2 Compact mid-rise,"C Bush, scrub",0.0,0.0,True
+night,2 Compact mid-rise,D Low plants,0.0,0.0,True
+night,2 Compact mid-rise,E Bare rock or paved,0.0,0.0,True
+night,2 Compact mid-rise,G Water,0.018243464,0.05473039112985134,False
+night,3 Compact low-rise,6 Open low-rise,0.0,0.0,True
+night,3 Compact low-rise,A Dense trees,0.0,0.0,True
+night,3 Compact low-rise,"C Bush, scrub",0.0,0.0,True
+night,3 Compact low-rise,D Low plants,0.0,0.0,True
+night,3 Compact low-rise,E Bare rock or paved,0.0,0.0,True
+night,3 Compact low-rise,G Water,0.0,0.0,True
+night,6 Open low-rise,A Dense trees,0.0,0.0,True
+night,6 Open low-rise,"C Bush, scrub",0.0,0.0,True
+night,6 Open low-rise,D Low plants,0.0,0.0,True
+night,6 Open low-rise,E Bare rock or paved,0.0,0.0,True
+night,6 Open low-rise,G Water,0.0019374061,0.0096870306879282,True
+night,A Dense trees,"C Bush, scrub",0.96870786,1.0,False
+night,A Dense trees,D Low plants,4.5512334e-25,3.640986719186675e-24,True
+night,A Dense trees,E Bare rock or paved,9.8879126e-17,6.921538794388029e-16,True
+night,A Dense trees,G Water,0.0,0.0,True
+night,"C Bush, scrub",D Low plants,2.7459055e-06,1.647543285798747e-05,True
+night,"C Bush, scrub",E Bare rock or paved,0.007611388,0.030445551499724388,True
+night,"C Bush, scrub",G Water,0.0,0.0,True
+night,D Low plants,E Bare rock or paved,0.0,0.0,True
+night,D Low plants,G Water,0.0,0.0,True
+night,E Bare rock or paved,G Water,0.0,0.0,True

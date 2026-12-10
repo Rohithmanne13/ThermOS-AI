@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# GRASS GIS launcher: grassx <project_path> --exec <module/script> ...
+G="${GRASS_ENV:-$HOME/micromamba/envs/grass}"
+export LD_LIBRARY_PATH="$G/lib" PROJ_DATA="$G/share/proj" GDAL_DATA="$G/share/gdal"
+exec "$G/bin/grass" "$@"

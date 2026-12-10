@@ -1,0 +1,22 @@
+{
+  "ahp_weights": {
+    "night_exposure": 0.3509128874313555,
+    "day_exposure": 0.18906042460163272,
+    "population_sensitivity": 0.35091288743135546,
+    "lack_of_adaptive_capacity": 0.1091138005356564
+  },
+  "ahp_CR": 0.0038381119410738998,
+  "pca_weights": {
+    "night_exposure": 0.2487872342826786,
+    "day_exposure": 0.24955707045731962,
+    "population_sensitivity": 0.25038122766659815,
+    "lack_of_adaptive_capacity": 0.2512744675934036
+  },
+  "spearman": {
+    "hvi_ext_ahp vs hvi_ext_equal": 0.9623897757778989,
+    "hvi_ext_ahp vs hvi_ext_pca": 0.9619987962511822,
+    "hvi_ext_ahp vs hvi_core": 0.8471071814125896,
+    "hvi_ext_ahp vs hvi_raster_mean": 0.8584443934921135
+  },
+  "heat_exposed_threshold_night_c": 23.52337074279785
+}

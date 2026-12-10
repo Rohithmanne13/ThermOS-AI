@@ -1,0 +1,10 @@
+{
+  "annual_ssrd_kwh_m2": 1989.375,
+  "plan_cool_roof_m2": 8204.169921875,
+  "delta_albedo": 0.39999999999999997,
+  "assumed_transmission_factor": 0.12,
+  "avoided_roof_heat_gain_kwh_per_yr": 783416.1858398436,
+  "electricity_saving_kwh_per_yr_if_all_air_conditioned": 261138.7286132812,
+  "note": "order-of-magnitude estimate; real savings depend on insulation, occupancy and AC penetration",
+  "cdh_trend_per_decade": -723.4125874125632
+}

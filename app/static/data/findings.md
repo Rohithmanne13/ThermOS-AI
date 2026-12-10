@@ -1,0 +1,8 @@
+- **Day–night flip (MODIS 2019–2025, pre-monsoon):** the city is **-1.3 K** relative to its rural ring by day (surface *cool* island, as Shastri et al. 2017 found for Indian cities) but **+2.3 K** warmer at night.
+- **The night heat island is growing:** pre-monsoon night SUHII trend +0.46 K/decade (Aqua MODIS 2003–2025, Mann–Kendall p = 0.000).
+- **10 m day super-resolution:** best = day_swinir (RMSE 0.86 °C, SSIM 0.846) vs bicubic RMSE 1.69 °C on spatial hold-out blocks.
+- **10 m night super-resolution:** best = night_resnet (RMSE 0.57 °C, SSIM 0.489) vs bicubic RMSE 0.59 °C on spatial hold-out blocks.
+- **Top day drivers (SHAP):** NDBI, Imperviousness, Canopy cover (300 m).
+- **Top night drivers (SHAP):** Building plan fraction, Elevation, Albedo.
+- **Most heat-vulnerable wards:** Nele Maheshwaramma Temple Ward, Rajeshwarinagar, Sangolli Rayanna Ward, Dayanand Nagara, Bandi Reddy Circle Ward.
+- **Optimised ₹50 crore plan** delivers 7.8× the vulnerability-weighted cooling of a random plan of equal cost; mean night cooling in the most vulnerable wards -0.04 K.

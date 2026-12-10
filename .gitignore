@@ -1,0 +1,23 @@
+__pycache__/
+*.pyc
+logs/
+outputs/maps/*.pdf
+app/static/tiles/
+.ipynb_checkpoints/
+*.tmp.tif
+.pytest_cache/
+node_modules/
+# large dataset release (>100 MB files) — publish as a GitHub Release / Zenodo archive instead
+outputs/release/
+# licence-restricted: Esri World Imagery chips and Bhuvan-derived labels must not be redistributed
+reports/validation/chips/
+reports/tables/lulc_bhuvan_points.csv
+app/static/data/tables/lulc_bhuvan_points.csv
+# LaTeX build by-products
+*.aux
+*.log
+*.bbl
+*.blg
+*.out
+*.toc
+reports/report/main.pdf

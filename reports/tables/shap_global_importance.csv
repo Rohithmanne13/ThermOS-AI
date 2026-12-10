@@ -1,0 +1,43 @@
+feature,label,mean_abs_shap,target
+ndbi,NDBI,0.8393793,lst_day
+imperv,Imperviousness,0.34991843,lst_day
+canopy_cover_300m,Canopy cover (300 m),0.33809987,lst_day
+ndvi,NDVI,0.27585903,lst_day
+bldg_frac,Building plan fraction,0.19110113,lst_day
+svf,Sky view factor,0.17875601,lst_day
+dist_water_m,Distance to water,0.12847309,lst_day
+canopy_cover_500m,Canopy cover (500 m),0.116025895,lst_day
+albedo,Albedo,0.09614269,lst_day
+elev,Elevation,0.08797997,lst_day
+mndwi,MNDWI,0.08251375,lst_day
+canopy_h_tree,Canopy height,0.07509276,lst_day
+water_frac_500m,Water fraction (500 m),0.07415183,lst_day
+bldg_h_mean,Building height,0.06760934,lst_day
+tpi,Topographic position,0.059652936,lst_day
+shadow_frac,Shadow fraction (overpass),0.04108359,lst_day
+dist_park_m,Distance to park,0.0375783,lst_day
+canopy_cover,Canopy cover,0.03644185,lst_day
+water_frac,Water fraction,0.035969574,lst_day
+bldg_vol,Building volume density,0.024192004,lst_day
+irr_morning,Morning irradiance,0.019488174,lst_day
+bldg_frac,Building plan fraction,0.14808615,lst_night
+elev,Elevation,0.12203276,lst_night
+albedo,Albedo,0.086254545,lst_night
+mndwi,MNDWI,0.077281795,lst_night
+tpi,Topographic position,0.074714206,lst_night
+bldg_vol,Building volume density,0.07355874,lst_night
+dist_park_m,Distance to park,0.069386214,lst_night
+canopy_cover_500m,Canopy cover (500 m),0.0640671,lst_night
+bldg_h_mean,Building height,0.05046771,lst_night
+shadow_frac,Shadow fraction (overpass),0.048014406,lst_night
+svf,Sky view factor,0.042513408,lst_night
+imperv,Imperviousness,0.04214559,lst_night
+dist_water_m,Distance to water,0.04089411,lst_night
+ndbi,NDBI,0.03789419,lst_night
+ndvi,NDVI,0.016006315,lst_night
+canopy_h_tree,Canopy height,0.010260241,lst_night
+irr_morning,Morning irradiance,0.010119695,lst_night
+canopy_cover_300m,Canopy cover (300 m),0.010042883,lst_night
+canopy_cover,Canopy cover,0.009844426,lst_night
+water_frac_500m,Water fraction (500 m),0.0073224776,lst_night
+water_frac,Water fraction,0.0024448142,lst_night

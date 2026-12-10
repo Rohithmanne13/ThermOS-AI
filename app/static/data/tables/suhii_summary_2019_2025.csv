@@ -1,0 +1,17 @@
+platform,daynight,season,mean,std,count
+aqua,day,monsoon,0.46,0.99,21
+aqua,day,postmonsoon,1.56,0.76,24
+aqua,day,premonsoon,-1.24,1.38,72
+aqua,day,winter,-0.82,1.1,83
+aqua,night,monsoon,1.19,0.33,27
+aqua,night,postmonsoon,1.51,0.75,30
+aqua,night,premonsoon,2.36,1.01,68
+aqua,night,winter,2.4,0.98,84
+terra,day,monsoon,0.46,0.85,30
+terra,day,postmonsoon,0.97,0.62,27
+terra,day,premonsoon,-1.41,1.1,74
+terra,day,winter,-0.9,0.88,81
+terra,night,monsoon,1.31,0.46,31
+terra,night,postmonsoon,1.56,0.79,26
+terra,night,premonsoon,2.33,0.76,70
+terra,night,winter,2.43,0.87,83

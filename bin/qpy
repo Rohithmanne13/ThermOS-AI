@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# PyQGIS (headless) launcher
+Q="${QGIS_ENV:-$HOME/micromamba/envs/qgis}"
+export QT_QPA_PLATFORM=offscreen LD_LIBRARY_PATH="$Q/lib" PYTHONPATH="$Q/share/qgis/python:$(cd "$(dirname "$0")/.." && pwd)/src" QGIS_PREFIX_PATH="$Q"
+export PROJ_DATA="$Q/share/proj" GDAL_DATA="$Q/share/gdal"
+exec "$Q/bin/python" "$@" 2> >(grep -v "PDAL Error" >&2)

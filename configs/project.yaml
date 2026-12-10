@@ -1,0 +1,40 @@
+# ThermOS AI — single source of truth for paths, CRS, extents, seasons.
+project: ThermOS AI
+data_root: /home/rohith/thermos-data        # large rasters live on the Linux filesystem (fast IO)
+outputs_dir: outputs                         # repo-relative; final deliverable products are copied here
+crs: EPSG:32643                              # WGS 84 / UTM zone 43N
+
+wards:
+  gba369: raw/wards/gba_wards_369.geojson    # GBA 2025 delimitation (369 wards, notified 19 Nov 2025)
+  bbmp198: raw/wards/bbmp_oldwards.geojson   # BBMP 2010 wards (198) carrying Census-2011 population
+
+extents:
+  city10_buffer_m: 2000        # 10 m products: city + 2 km
+  region_buffer_m: 12000       # 100 m / 1 km products: city + 12 km (rural reference ring lives here)
+  snap_m: 1000                 # all extents snapped outward to 1 km so 10/70*/100/1000 m grids nest
+rural_ring_m: [2000, 12000]    # rural reference ring = this distance band outside the city boundary
+
+landsat:
+  wrs_path: 144
+  wrs_row: 51
+  years: [2019, 2025]
+  max_cloud: 30                # scene-level filter; AOI-level clear fraction is applied afterwards
+  min_clear_frac: 0.85         # minimum clear fraction over the city for a scene to be used
+
+seasons:
+  premonsoon: [3, 4, 5]
+  monsoon: [6, 7, 8, 9]
+  postmonsoon: [10, 11]
+  winter: [12, 1, 2]
+
+focal:
+  season: premonsoon
+  years: [2023, 2024, 2025]
+  ref_year_3d: 2023            # last Open Buildings 2.5D year
+
+ecostress:
+  night_hours_ist: [21, 3]     # 21:00 - 03:00 IST
+  afternoon_hours_ist: [13, 16]
+  max_view_zenith: 40
+
+seed: 42

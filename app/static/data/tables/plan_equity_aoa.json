@@ -1,0 +1,6 @@
+{
+  "gini_night_cooling": 0.7862473494778267,
+  "aoa_threshold": 0.09972906840733224,
+  "share_changed_cells_outside_aoa": 0.008108915539242883,
+  "n_changed_cells": 23431
+}

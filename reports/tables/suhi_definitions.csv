@@ -1,0 +1,5 @@
+definition,daynight,source,lst_urban_c,lst_rural_c,suhii_k,n_urban,n_rural
+urban-rural (built>=50% in GBA vs matched rural ring),day,comp_pm_2023_2025_lst_sc_region100.tif,40.011433,40.897255,-0.8858223,45372.0,86160.0
+urban-rural (built>=50% in GBA vs matched rural ring),night,eco_night_premonsoon_region70.tif,23.030409,21.831207,1.1992016,92471.0,175782.0
+LCZ-based (mean of built LCZ 1-10 minus LCZ D),day,lcz_cnn_city100,39.88044,40.31205,-0.4316101,,
+LCZ-based (mean of built LCZ 1-10 minus LCZ D),night,lcz_cnn_city100,23.101252,22.042292,1.05896,,

@@ -1,0 +1,48 @@
+{
+  "best_model": "SVM",
+  "agreement_reference_maps": {
+    "ESA WorldCover 2021": {
+      "agreement": 0.7046422620831968,
+      "kappa": 0.47764402406343487
+    },
+    "Esri 10 m LULC 2023": {
+      "agreement": 0.6743305703310722,
+      "kappa": 0.2732657318387692
+    }
+  },
+  "olofsson_oa_adj_consensus": 0.9147581102982935,
+  "olofsson_oa_ci95_consensus": 0.019067558692427388,
+  "validation_sample_size": 545,
+  "bhuvan": {
+    "n_queried": 300,
+    "n_with_bhuvan_class": 215,
+    "agreement": 0.4418604651162791,
+    "per_bhuvan_class": {
+      "Built-up": 0.4634146341463415,
+      "Forest": 0.0
+    },
+    "note": "Bhuvan KA_LULC is a coarse 1:50k basemap: most of the city is a single built-up polygon, so this is a consistency check"
+  },
+  "note": "lulc_accuracy_summary.csv uses consensus reference labels from disjoint 2 km blocks (optimistic); the independent check is vhr_validation (lulc_accuracy_human_validation.csv)",
+  "vhr_validation": {
+    "all": {
+      "n": 545.0,
+      "oa": 0.7064220183486238,
+      "kappa": 0.6185443442199844,
+      "macro_f1": 0.6750443570865416,
+      "quantity_disagreement": 0.14128440366972478,
+      "allocation_disagreement": 0.15229357798165138
+    },
+    "confident_only": {
+      "n": 370.0,
+      "oa": 0.8135135135135135,
+      "kappa": 0.7459195859872612,
+      "macro_f1": 0.7261721619050172,
+      "quantity_disagreement": 0.11351351351351352,
+      "allocation_disagreement": 0.07297297297297295
+    },
+    "olofsson_oa_adj": 0.564360231428664,
+    "olofsson_oa_ci95": 0.04075425728047465,
+    "note": "545 stratified points photo-interpreted blind by an AI model (Claude Opus 5.5) from Esri World Imagery (~0.6 m, 2022-24); 175 flagged as mixed/uncertain. Disclosed as AI-assisted; not a substitute for field/expert labels."
+  }
+}

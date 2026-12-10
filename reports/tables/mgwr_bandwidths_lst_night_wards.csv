@@ -1,0 +1,9 @@
+variable,mgwr_bandwidth,ci_low,ci_high
+intercept,66.0,66.0,68.0
+ndvi,68.0,68.0,109.0
+albedo,66.0,66.0,75.0
+bldg_h_mean,367.0,297.0,367.0
+svf,66.0,66.0,81.0
+canopy_cover_300m,367.0,297.0,367.0
+log_dist_water,66.0,66.0,75.0
+elev,66.0,66.0,70.0

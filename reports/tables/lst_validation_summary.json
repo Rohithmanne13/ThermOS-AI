@@ -1,0 +1,56 @@
+{
+  "method_comparison": [
+    {
+      "method": "single-channel RTE (ours)",
+      "reference": "USGS C2 L2 ST",
+      "n_scenes": 116,
+      "mean_bias_k": 0.12154900305904448,
+      "mean_rmse_k": 0.9385241331725285,
+      "median_rmse_k": 0.9401098489761353,
+      "max_rmse_k": 1.0014911890029907
+    },
+    {
+      "method": "mono-window",
+      "reference": "USGS C2 L2 ST",
+      "n_scenes": 116,
+      "mean_bias_k": -2.548988301692338,
+      "mean_rmse_k": 2.7289809728490897,
+      "median_rmse_k": 2.108920931816101,
+      "max_rmse_k": 7.796221733093262
+    },
+    {
+      "method": "split-window (Jimenez-Munoz 2014, GEE TOA B10/B11)",
+      "reference": "USGS C2 L2 ST",
+      "n_scenes": 18,
+      "mean_bias_k": -1.5228238552808762,
+      "mean_rmse_k": 2.349352757136027,
+      "median_rmse_k": 2.071585178375244,
+      "max_rmse_k": 4.752115726470947
+    }
+  ],
+  "vs_modis_terra": {
+    "n_pairs": 119,
+    "median_bias_k": 3.667186737060547,
+    "median_rmse_k": 3.9834014177322388,
+    "median_r": 0.7127798691285855,
+    "usgs_median_bias_k": 4.242936134338379
+  },
+  "vs_ecostress": {
+    "n_pairs_same_date": 10,
+    "min_abs_dt_h": 2.3,
+    "n_pairs_daytime_dt5h": 3,
+    "median_r_dt5h": 0.6668630843167124,
+    "median_rmse_anom_k_dt5h": 1.8117517232894897,
+    "median_bias_k_dt5h": 2.4217820167541504,
+    "note": "no near-simultaneous Landsat/ECOSTRESS pairs exist (closest 2.3 h); absolute bias reflects diurnal heating, so only spatial-pattern agreement (r, anomaly RMSE) is interpretable"
+  },
+  "lake_check": {
+    "n_scenes": 116,
+    "median_water_minus_air_k": 0.5896205902099609,
+    "iqr_water_minus_air_k": 2.1357622146606445,
+    "median_ours_minus_usgs_water_k": -0.0121002197265625,
+    "median_within_lake_iqr_k": 1.0406570434570312,
+    "n_with_ecostress": 9,
+    "median_landsat_minus_ecostress_water_k": 2.13299560546875
+  }
+}
