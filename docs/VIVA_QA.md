@@ -136,7 +136,7 @@ Numbers marked † come from `docs/RESULTS.md`, the final run summary. Quote the
 33. **Ask ThermOS?**
    Natural-language questions over the ward tables. It uses Claude text-to-SQL (DuckDB) when an API key is present, and a keyword mode otherwise (no key was used).
 34. **Reproducibility?**
-   A restartable pipeline (`scripts/run_pipeline.sh`, 49 steps with done-markers), a Makefile, 12 unit tests, fixed seeds (42), a Dockerfile for the website and an environment.yml. A CI workflow is written but has not run yet, because the project is not yet in a git repository.
+   A restartable pipeline (`scripts/run_pipeline.sh`, 49 steps with done-markers), a Makefile, 12 unit tests, fixed seeds (42), a Dockerfile for the website and an environment.yml. Code is on GitHub (Rohithmanne13/ThermOS-AI); a CI workflow is written but not yet enabled.
 
 ## J. Limitations (say these before they ask)
 - No field LST or air-temperature campaign; validation is cross-sensor plus physical checks.

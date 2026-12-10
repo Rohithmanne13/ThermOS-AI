@@ -59,7 +59,7 @@ app/web/      website (HTML/CSS/JS: MapLibre maps, Chart.js) · app/ (legacy Str
 qgis/         QGIS styles, project, layouts and atlas
 reports/      report/ (course report LaTeX + PDF) · paper_igarss/ (4-page IGARSS 2027 paper) · slides/ · figures/ · tables/ · validation/
 docs/         STATUS.md · RESULTS.md · VIVA_QA.md
-tests/        unit tests (CI workflow in .github/workflows/ci.yml — not yet run: the project is not yet in a git repository)
+tests/        unit tests (a CI workflow, .github/workflows/ci.yml, exists locally but is not yet enabled on GitHub)
 ```
 
 ## 4. Data sources and licences
