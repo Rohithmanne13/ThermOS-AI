@@ -8,6 +8,9 @@ places are hot (2-D and 3-D urban form, vegetation, water) and who is most expos
 It then plans **where cooling interventions give the most benefit per rupee** (trees, cool roofs, lake restoration)
 under a budget and an equity constraint. Everything runs from open data, and the full run is a single restartable pipeline.
 
+> **Dataset:** the ThermOS-BLR v1 super-resolution benchmark (298 MB, CC BY 4.0) is on the
+> [Releases page](https://github.com/Rohithmanne13/ThermOS-AI/releases/tag/data-v1.0) (not in the git tree).
+>
 > Final results, the deliverables index and the headline numbers are in [`docs/RESULTS.md`](docs/RESULTS.md)
 > (generated at the end of the run). Build status is in [`docs/STATUS.md`](docs/STATUS.md).
 
