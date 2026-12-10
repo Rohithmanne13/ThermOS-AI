@@ -309,30 +309,23 @@ say(s, "We built a website so that anyone, for example a ward officer, can use t
 
 // ======================================================= 12. conclusion
 s = pres.addSlide({ masterName: "CLOSING_DARK", sectionTitle: "Viva" });
-s.addText("What we found, and what we cannot claim", { placeholder: "title" });
+s.addText("What we found", { placeholder: "title" });
 const fnd = [["Day vs night", "Bengaluru is cooler than the countryside by day but warmer at night, and night heat is rising."],
   ["Sharp maps", "AI made 10 m heat maps with half the error of simple smoothing."],
   ["Causes", "Concrete and missing trees by day; dense buildings at night. There are clear tipping points."],
   ["Action", "Dense western wards are most at risk; a smart plan cools them 7.8× more than a random one."]];
 fnd.forEach((f, i) => {
-  const y = 1.5 + i * 1.2, col = [HEX.accent3, HEX.accent1, HEX.accent4, HEX.accent2][i];
+  const y = 1.45 + i * 1.2, col = [HEX.accent3, HEX.accent1, HEX.accent4, HEX.accent2][i];
   s.addShape(pres.shapes.OVAL, { x: 0.6, y, w: 0.55, h: 0.55, fill: { color: col }, line: { color: col }, objectName: nm("marker") });
   txt(s, String(i + 1), { x: 0.6, y: y + 0.02, w: 0.55, h: 0.5, fontSize: 17, bold: true, color: C.background1, align: "center", valign: "middle" });
-  txt(s, [{ text: f[0], options: { bold: true, breakLine: true, fontSize: 18, color: C.background1 } }, { text: f[1], options: { fontSize: 15, color: C.background2 } }],
-    { x: 1.4, y: y - 0.05, w: 6.9, h: 1.1 });
+  txt(s, [{ text: f[0], options: { bold: true, breakLine: true, fontSize: 18, color: C.background1 } }, { text: f[1], options: { fontSize: 16, color: C.background2 } }],
+    { x: 1.4, y: y - 0.05, w: 11.3, h: 1.1 });
 });
-s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 8.7, y: 1.45, w: 4.05, h: 4.7, rectRadius: 0.12, fill: { color: HEX.dk1 }, line: { color: HEX.dk1 }, objectName: nm("limits_card") });
-txt(s, [
-  { text: "Honest limits", options: { bold: true, breakLine: true, fontSize: 18, color: C.accent2 } },
-  { text: "No thermometers on the ground", options: { bullet: true, breakLine: true } },
-  { text: "10 m maps are estimates, not measurements", options: { bullet: true, breakLine: true } },
-  { text: "Cooling numbers are model predictions, likely on the high side", options: { bullet: true, breakLine: true } },
-  { text: "Satellites see only ~10:40 am by day", options: { bullet: true, breakLine: true } },
-  { text: "AI assistance (Claude) helped with code, writing and checking labels; disclosed", options: { bullet: true } },
-], { x: 8.95, y: 1.7, w: 3.6, h: 4.3, fontSize: 14, color: C.background1, paraSpaceAfter: 6 });
-txt(s, "Code, data, report and paper: github.com/Rohithmanne13/ThermOS-AI   ·   Thank you, questions?", { x: 0.6, y: 6.5, w: 12, h: 0.4, fontSize: 15, bold: true, color: C.accent2 });
-say(s, "To sum up. One: Bengaluru is cooler than the countryside by day but warmer at night, and night heat is rising. Two: our AI made 10-metre heat maps with half the error of simple smoothing. Three: daytime heat comes from concrete and missing trees, night heat from dense buildings, with clear tipping points. Four: the dense western wards are most at risk, and a smart plan cools them 7.8 times more than a random one. We are also honest about the limits: we had no ground thermometers, the 10-metre maps are estimates, the cooling numbers are model predictions that are probably on the high side, Landsat only sees mid-morning, and we disclose that an AI assistant helped with code, writing and checking labels. Everything, including the code, data, report and paper, is on GitHub. Thank you.",
-  [["What would you do next?", "A field campaign with thermometers (we prepared a field kit), better calibration of the cooling sizes, and putting the website online for ward officers."],
+txt(s, "Code, data, report and paper: github.com/Rohithmanne13/ThermOS-AI   ·   Thank you, questions?", { x: 0.6, y: 6.25, w: 12, h: 0.4, fontSize: 16, bold: true, color: C.accent2 });
+txt(s, "AI assistance (Claude) was used for code, writing and checking labels, and is disclosed in the report.", { x: 0.6, y: 6.7, w: 11, h: 0.3, fontSize: 11, color: C.accent6 });
+say(s, "To sum up. One: Bengaluru is cooler than the countryside by day but warmer at night, and night heat is rising. Two: our AI made 10-metre heat maps with half the error of simple smoothing. Three: daytime heat comes from concrete and missing trees, night heat from dense buildings, with clear tipping points. Four: the dense western wards are most at risk, and a smart plan cools them 7.8 times more than a random one. Everything, including the code, data, report and paper, is on GitHub. Thank you.",
+  [["What are the limitations of your work?", "No thermometers on the ground (validation is against other satellites and lakes); the 10 m maps are estimates, not measurements; the cooling numbers are model predictions and probably on the high side; Landsat only sees about 10:40 am; the land-cover check labels were AI-assisted (disclosed)."],
+   ["What would you do next?", "A field campaign with thermometers (we prepared a field kit), better calibration of the cooling sizes, and putting the website online for ward officers."],
    ["What was the hardest part?", "Getting reliable 10 m heat without any 10 m truth, and making sure planned sites were physically possible (not on roads or houses)."],
    ["Where are the deliverables?", "Report: reports/report; IGARSS paper: reports/paper_igarss; QGIS project and maps: qgis/ and outputs/maps; website: bin/web; all on GitHub."]]);
 
