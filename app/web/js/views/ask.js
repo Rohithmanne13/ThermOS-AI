@@ -2,7 +2,7 @@ import { html, $, $$, gl, getJSON } from "../core.js";
 
 const EX = ["Which 10 wards are hottest at night?", "Most vulnerable wards in the West", "Wards with the least tree cover",
   "Most crowded wards", "Where does the cooling plan spend most?", "Average heat by corporation"];
-const NICE = (c) => c.replace(/_/g, " ").replace(/\bpct\b/, "%").replace(/\bc\b/, "°C").replace(/\bk\b/, "K");
+const NICE = (c) => c.replace(/_/g, " ").replace(/\bpct\b/, "%").replace(/\bc\b/, "°C").replace(/\bk\b/, "°C");
 
 export async function render(el) {
   const st = await getJSON("/api/status").catch(() => ({ ask_mode: "keyword" }));

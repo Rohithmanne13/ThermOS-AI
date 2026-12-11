@@ -32,9 +32,9 @@ export async function render(el) {
     </section>
 
     <section class="grid g4">
-      <div class="stat"><div class="dot bg-teal"></div><div class="v c-teal">−1.3 K</div><div class="l">By day the city is <b>cooler</b> than the dry countryside around it</div></div>
-      <div class="stat"><div class="dot bg-ember"></div><div class="v c-ember">+2.3 K</div><div class="l">At night the city stays <b>warmer</b> — the heat that affects sleep and health</div></div>
-      <div class="stat"><div class="dot bg-red"></div><div class="v c-red">+0.46 K</div><div class="l">per decade: the night heat island is growing (2003–2025)</div></div>
+      <div class="stat"><div class="dot bg-teal"></div><div class="v c-teal">−1.3 °C</div><div class="l">By day the city is <b>cooler</b> than the dry countryside around it</div></div>
+      <div class="stat"><div class="dot bg-ember"></div><div class="v c-ember">+2.3 °C</div><div class="l">At night the city stays <b>warmer</b> — the heat that affects sleep and health</div></div>
+      <div class="stat"><div class="dot bg-red"></div><div class="v c-red">+0.46 °C</div><div class="l">per decade: the night heat island is growing (2003–2025)</div></div>
       <div class="stat"><div class="dot bg-amber"></div><div class="v c-amber">7.8×</div><div class="l">more cooling for vulnerable people from an optimised ₹50 crore plan than a random one</div></div>
     </section>
 

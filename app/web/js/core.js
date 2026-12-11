@@ -131,7 +131,7 @@ export const LAYER_INFO = {
   utfvi_night: ["Night thermal comfort", "UTFVI comfort classes, night", "heat"],
   lst_day_obs100: ["Original satellite: day", "Landsat, 100 m (before sharpening)", "heat"],
   lst_night_obs70: ["Original satellite: night", "ECOSTRESS, 70 m (before sharpening)", "heat"],
-  lst_day_unc: ["Map uncertainty (day)", "Spread between model runs, K", "heat"],
+  lst_day_unc: ["Map uncertainty (day)", "Spread between model runs, °C", "heat"],
   lulc: ["Land cover", "LULC at 10 m: buildings, trees, grass, bare, water", "land"],
   lcz: ["Local Climate Zones", "LCZ neighbourhood types, 100 m", "land"],
   form_canopy_cover: ["Tree cover", "Share of ground under tree canopy", "form"],
@@ -143,8 +143,8 @@ export const LAYER_INFO = {
   dominant_lst_day: ["Main cause of day heat", "Strongest factor at each place (SHAP)", "drivers"],
   dominant_lst_night: ["Main cause of night heat", "Strongest factor at each place (SHAP)", "drivers"],
   hvi_100m: ["Heat vulnerability", "HVI at 100 m", "people"],
-  plan_dT_day: ["Plan: day cooling", "Predicted change with the ₹50 crore plan, K", "plan"],
-  plan_dT_night: ["Plan: night cooling", "Predicted change with the ₹50 crore plan, K", "plan"],
+  plan_dT_day: ["Plan: day cooling", "Predicted change with the ₹50 crore plan, °C", "plan"],
+  plan_dT_night: ["Plan: night cooling", "Predicted change with the ₹50 crore plan, °C", "plan"],
 };
 export const GROUPS = { heat: "Heat", land: "Land", form: "City form", drivers: "Causes", people: "People", plan: "Cooling plan" };
 export const layersMeta = () => getJSON("/data/layers.json");

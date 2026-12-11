@@ -96,11 +96,11 @@ def rasters():
         note="Guided ResNet super-resolution of Landsat 100 m LST, median of the 2023–2025 pre-monsoon scenes (~10:40 IST).")
     add("lst_night_10m", L10 / "lst10_night_premonsoon_resnet.tif", "Night LST 10 m (pre-monsoon median, °C)", "heat", units="°C",
         note="Guided ResNet super-resolution of the ECOSTRESS 70 m night composite (21:00–03:00 IST).")
-    add("lst_day_unc", L10 / "lst10_day_uncertainty.tif", "Day LST 10 m — ensemble uncertainty (SD, K)", "heat", cmap="viridis", units="K")
+    add("lst_day_unc", L10 / "lst10_day_uncertainty.tif", "Day LST 10 m — ensemble uncertainty (SD, °C)", "heat", cmap="viridis", units="°C")
     add("lst_day_obs100", P / "lst" / "comp_pm_2023_2025_lst_sc_region100.tif", "Day LST observed (Landsat 100 m, °C)", "heat", units="°C")
     add("lst_night_obs70", P / "ecostress" / "eco_night_premonsoon_region70.tif", "Night LST observed (ECOSTRESS 70 m, °C)", "heat", units="°C")
-    add("suhi_night_10m", P / "heat" / "suhi_night_city10.tif", "Night LST minus rural reference (K)", "heat", cmap="RdBu_r", vmin=-4, vmax=4, units="K")
-    add("suhi_day_10m", P / "heat" / "suhi_day_city10.tif", "Day LST minus rural reference (K)", "heat", cmap="RdBu_r", vmin=-8, vmax=8, units="K")
+    add("suhi_night_10m", P / "heat" / "suhi_night_city10.tif", "Night LST minus rural reference (°C)", "heat", cmap="RdBu_r", vmin=-4, vmax=4, units="°C")
+    add("suhi_day_10m", P / "heat" / "suhi_day_city10.tif", "Day LST minus rural reference (°C)", "heat", cmap="RdBu_r", vmin=-8, vmax=8, units="°C")
     ut = {1: "#1a9850", 2: "#91cf60", 3: "#d9ef8b", 4: "#fee08b", 5: "#fc8d59", 6: "#d73027"}
     un = ["None (excellent)", "Weak (good)", "Middle (normal)", "Strong (bad)", "Stronger (worse)", "Strongest (worst)"]
     add("utfvi_day", P / "heat" / "utfvi_day_city10.tif", "UTFVI day (ecological evaluation)", "heat", band=2, categories=ut, names=un)
@@ -125,8 +125,8 @@ def rasters():
     for t in ["lst_day", "lst_night"]:
         for f, title in [("imperv", "Imperviousness"), ("canopy_cover_300m", "Canopy cover (300 m)"), ("albedo", "Albedo"),
                          ("bldg_vol", "Building volume"), ("svf", "Sky view factor"), ("ndvi", "NDVI")]:
-            add(f"shap_{t}_{f}", P / "drivers" / f"shapmap_{t}_{f}.tif", f"SHAP of {title} — {'day' if t == 'lst_day' else 'night'} (K)",
-                "drivers", cmap="RdBu_r", vmin=-2, vmax=2, units="K")
+            add(f"shap_{t}_{f}", P / "drivers" / f"shapmap_{t}_{f}.tif", f"SHAP of {title} — {'day' if t == 'lst_day' else 'night'} (°C)",
+                "drivers", cmap="RdBu_r", vmin=-2, vmax=2, units="°C")
         dd = P / "drivers" / f"dominant_driver_{t}.tif"
         if dd.exists():
             with rasterio.open(dd) as ds:
@@ -134,8 +134,8 @@ def rasters():
             pal = ["#e41a1c", "#984ea3", "#ffff33", "#4daf4a", "#377eb8", "#a65628", "#ff7f00", "#f781bf"]
             add(f"dominant_{t}", dd, f"Dominant heat driver — {'day' if t == 'lst_day' else 'night'}", "drivers",
                 categories={i + 1: pal[i % len(pal)] for i in range(len(groups))}, names=groups)
-    add("plan_dT_night", P / "optim" / "plan_dT_night_100m.tif", "Optimised plan: night LST change (K)", "plan", cmap="Blues_r", vmin=-1.0, vmax=0, units="K")
-    add("plan_dT_day", P / "optim" / "plan_dT_day_100m.tif", "Optimised plan: day LST change (K)", "plan", cmap="Blues_r", vmin=-2.0, vmax=0, units="K")
+    add("plan_dT_night", P / "optim" / "plan_dT_night_100m.tif", "Optimised plan: night LST change (°C)", "plan", cmap="Blues_r", vmin=-1.0, vmax=0, units="°C")
+    add("plan_dT_day", P / "optim" / "plan_dT_day_100m.tif", "Optimised plan: day LST change (°C)", "plan", cmap="Blues_r", vmin=-2.0, vmax=0, units="°C")
     add("hvi_100m", P / "hvi" / "hvi_100m.tif", "Heat-vulnerability (100 m raster overlay)", "people", cmap="YlOrRd", units="0–1")
     (DATA / "layers.json").write_text(json.dumps(LAYERS, indent=2))
 

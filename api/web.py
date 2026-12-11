@@ -109,7 +109,7 @@ def _claude(q: str, schema: str) -> dict:
     import anthropic
     system = (f"Translate questions about Bengaluru's 369 GBA wards into ONE DuckDB SQL SELECT over table `wards`. Columns: {schema}. "
               "Units: *_lst_* in °C; hvi 0–1 (higher = more vulnerable), hvi_rank 1 = most vulnerable; pop2025 persons; fractions 0–1 for "
-              "canopy_cover, park_access_share, age65plus, under5, scst_share; dT_day/dT_night = predicted change (K) under the ₹50 crore plan. "
+              "canopy_cover, park_access_share, age65plus, under5, scst_share; dT_day/dT_night = predicted change (°C) under the ₹50 crore plan. "
               "SELECT only, always include ward_name, LIMIT 25 unless aggregating. If unanswerable return sql=\"\" and explain.")
     out_schema = {"type": "object", "additionalProperties": False, "required": ["sql", "explanation"],
                   "properties": {"sql": {"type": "string"}, "explanation": {"type": "string"}}}

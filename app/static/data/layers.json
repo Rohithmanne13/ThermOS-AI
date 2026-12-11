@@ -36,9 +36,9 @@
     ]
   },
   "lst_day_unc": {
-    "title": "Day LST 10 m \u2014 ensemble uncertainty (SD, K)",
+    "title": "Day LST 10 m \u2014 ensemble uncertainty (SD, °C)",
     "group": "heat",
-    "units": "K",
+    "units": "°C",
     "note": "",
     "type": "continuous",
     "vmin": 0.029147502034902573,
@@ -90,9 +90,9 @@
     ]
   },
   "suhi_night_10m": {
-    "title": "Night LST minus rural reference (K)",
+    "title": "Night LST minus rural reference (°C)",
     "group": "heat",
-    "units": "K",
+    "units": "°C",
     "note": "",
     "type": "continuous",
     "vmin": -4,
@@ -108,9 +108,9 @@
     ]
   },
   "suhi_day_10m": {
-    "title": "Day LST minus rural reference (K)",
+    "title": "Day LST minus rural reference (°C)",
     "group": "heat",
-    "units": "K",
+    "units": "°C",
     "note": "",
     "type": "continuous",
     "vmin": -8,
@@ -346,9 +346,9 @@
     ]
   },
   "shap_lst_day_imperv": {
-    "title": "SHAP of Imperviousness \u2014 day (K)",
+    "title": "SHAP of Imperviousness \u2014 day (°C)",
     "group": "drivers",
-    "units": "K",
+    "units": "°C",
     "note": "",
     "type": "continuous",
     "vmin": -2,
@@ -364,9 +364,9 @@
     ]
   },
   "shap_lst_day_canopy_cover_300m": {
-    "title": "SHAP of Canopy cover (300 m) \u2014 day (K)",
+    "title": "SHAP of Canopy cover (300 m) \u2014 day (°C)",
     "group": "drivers",
-    "units": "K",
+    "units": "°C",
     "note": "",
     "type": "continuous",
     "vmin": -2,
@@ -382,9 +382,9 @@
     ]
   },
   "shap_lst_day_albedo": {
-    "title": "SHAP of Albedo \u2014 day (K)",
+    "title": "SHAP of Albedo \u2014 day (°C)",
     "group": "drivers",
-    "units": "K",
+    "units": "°C",
     "note": "",
     "type": "continuous",
     "vmin": -2,
@@ -400,9 +400,9 @@
     ]
   },
   "shap_lst_day_bldg_vol": {
-    "title": "SHAP of Building volume \u2014 day (K)",
+    "title": "SHAP of Building volume \u2014 day (°C)",
     "group": "drivers",
-    "units": "K",
+    "units": "°C",
     "note": "",
     "type": "continuous",
     "vmin": -2,
@@ -418,9 +418,9 @@
     ]
   },
   "shap_lst_day_svf": {
-    "title": "SHAP of Sky view factor \u2014 day (K)",
+    "title": "SHAP of Sky view factor \u2014 day (°C)",
     "group": "drivers",
-    "units": "K",
+    "units": "°C",
     "note": "",
     "type": "continuous",
     "vmin": -2,
@@ -436,9 +436,9 @@
     ]
   },
   "shap_lst_day_ndvi": {
-    "title": "SHAP of NDVI \u2014 day (K)",
+    "title": "SHAP of NDVI \u2014 day (°C)",
     "group": "drivers",
-    "units": "K",
+    "units": "°C",
     "note": "",
     "type": "continuous",
     "vmin": -2,
@@ -481,9 +481,9 @@
     ]
   },
   "shap_lst_night_imperv": {
-    "title": "SHAP of Imperviousness \u2014 night (K)",
+    "title": "SHAP of Imperviousness \u2014 night (°C)",
     "group": "drivers",
-    "units": "K",
+    "units": "°C",
     "note": "",
     "type": "continuous",
     "vmin": -2,
@@ -499,9 +499,9 @@
     ]
   },
   "shap_lst_night_canopy_cover_300m": {
-    "title": "SHAP of Canopy cover (300 m) \u2014 night (K)",
+    "title": "SHAP of Canopy cover (300 m) \u2014 night (°C)",
     "group": "drivers",
-    "units": "K",
+    "units": "°C",
     "note": "",
     "type": "continuous",
     "vmin": -2,
@@ -517,9 +517,9 @@
     ]
   },
   "shap_lst_night_albedo": {
-    "title": "SHAP of Albedo \u2014 night (K)",
+    "title": "SHAP of Albedo \u2014 night (°C)",
     "group": "drivers",
-    "units": "K",
+    "units": "°C",
     "note": "",
     "type": "continuous",
     "vmin": -2,
@@ -535,9 +535,9 @@
     ]
   },
   "shap_lst_night_bldg_vol": {
-    "title": "SHAP of Building volume \u2014 night (K)",
+    "title": "SHAP of Building volume \u2014 night (°C)",
     "group": "drivers",
-    "units": "K",
+    "units": "°C",
     "note": "",
     "type": "continuous",
     "vmin": -2,
@@ -553,9 +553,9 @@
     ]
   },
   "shap_lst_night_svf": {
-    "title": "SHAP of Sky view factor \u2014 night (K)",
+    "title": "SHAP of Sky view factor \u2014 night (°C)",
     "group": "drivers",
-    "units": "K",
+    "units": "°C",
     "note": "",
     "type": "continuous",
     "vmin": -2,
@@ -571,9 +571,9 @@
     ]
   },
   "shap_lst_night_ndvi": {
-    "title": "SHAP of NDVI \u2014 night (K)",
+    "title": "SHAP of NDVI \u2014 night (°C)",
     "group": "drivers",
-    "units": "K",
+    "units": "°C",
     "note": "",
     "type": "continuous",
     "vmin": -2,
@@ -616,9 +616,9 @@
     ]
   },
   "plan_dT_night": {
-    "title": "Optimised plan: night LST change (K)",
+    "title": "Optimised plan: night LST change (°C)",
     "group": "plan",
-    "units": "K",
+    "units": "°C",
     "note": "",
     "type": "continuous",
     "vmin": -1.0,
@@ -634,9 +634,9 @@
     ]
   },
   "plan_dT_day": {
-    "title": "Optimised plan: day LST change (K)",
+    "title": "Optimised plan: day LST change (°C)",
     "group": "plan",
-    "units": "K",
+    "units": "°C",
     "note": "",
     "type": "continuous",
     "vmin": -2.0,
